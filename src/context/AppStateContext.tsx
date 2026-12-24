@@ -268,15 +268,36 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     if (!supabase) return;
 
     let active = true;
-    const applySession = (session: Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']) => {
+    const applySession = async (session: Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']) => {
       if (!active) return;
       const user = session?.user;
+      if (!user || !user.email_confirmed_at) {
+        setState((prev) => ({ ...prev, isAuthenticated: false, role: 'guest', userName: '', userEmail: '' }));
+        return;
+      }
+
+      // The database profile is authoritative for privileged roles; user metadata is never trusted for roles.
       setState((prev) => ({
         ...prev,
-        isAuthenticated: Boolean(user && user.email_confirmed_at),
-        role: user && user.email_confirmed_at ? 'user' : 'guest',
-        userName: user?.user_metadata?.full_name || user?.email?.split('@')[0] || '',
-        userEmail: user?.email || '',
+        isAuthenticated: true,
+        role: 'user',
+        userName: user.user_metadata?.full_name || user.email?.split('@')[0] || '',
+        userEmail: user.email || '',
+      }));
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (!active || !profile) return;
+
+      const allowedRoles = ['user', 'nutritionist', 'admin'] as const;
+      const profileRole = allowedRoles.includes(profile.role) ? profile.role : 'user';
+      setState((prev) => ({
+        ...prev,
+        role: profileRole,
+        userName: profile.full_name || prev.userName,
       }));
     };
 
