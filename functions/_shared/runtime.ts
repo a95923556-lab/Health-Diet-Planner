@@ -76,15 +76,15 @@ export async function loadUserAllergens(user: AuthenticatedUser, request: Reques
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: 'Profile service is not configured.' }, 503);
   const authorization = request.headers.get('Authorization')!;
   const url = new URL('/rest/v1/user_allergens', env.SUPABASE_URL);
-  url.searchParams.set('select', 'allergens(code,label_en)');
+  url.searchParams.set('select', 'custom_label,allergens(code,label_en)');
   url.searchParams.set('user_id', `eq.${user.id}`);
   try {
     const response = await fetch(url, {
       headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: authorization },
     });
     if (!response.ok) return json({ error: 'Could not load your saved allergen profile.' }, 503);
-    const rows = await response.json() as Array<{ allergens?: { code?: string; label_en?: string } | null }>;
-    return rows.flatMap((row) => [row.allergens?.code, row.allergens?.label_en]).filter((v): v is string => Boolean(v));
+    const rows = await response.json() as Array<{ custom_label?: string | null; allergens?: { code?: string; label_en?: string } | null }>;
+    return rows.flatMap((row) => [row.allergens?.code, row.allergens?.label_en, row.custom_label]).filter((v): v is string => Boolean(v));
   } catch {
     return json({ error: 'Could not load your saved allergen profile.' }, 503);
   }
