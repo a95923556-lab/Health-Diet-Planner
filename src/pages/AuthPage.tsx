@@ -6,6 +6,7 @@ import { LanguageToggleButton } from '../components/LayoutShells';
 import { useAppState } from '../context/AppStateContext';
 import { useToast } from '../components/ToastContext';
 import type { AppRole } from '../types/schema';
+import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase/client';
 
 export function AuthPage() {
   const [searchParams] = useSearchParams();
@@ -16,34 +17,93 @@ export function AuthPage() {
   const [password, setPassword] = useState('••••••••');
   const [error, setError] = useState('');
   const [resetSent, setResetSent] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const { signInDemo } = useAppState();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSuccessMessage('');
     if (!email.includes('@')) {
       setError('Please enter a valid email address.');
-      return;
-    }
-    if (mode === 'reset') {
-      setResetSent(true);
-      showToast('Password reset link queued (demo mode).', 'info');
       return;
     }
     if (mode === 'signup' && name.trim().length < 2) {
       setError('Please enter your name to create an account.');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (mode !== 'reset' && password.length < 8) {
+      setError('Password must be at least 8 characters.');
       return;
     }
-    signInDemo(mode === 'signup' ? name.trim() : 'Maya Lin', email.trim(), 'user');
-    showToast(mode === 'signup' ? 'Account created — continuing to onboarding.' : 'Signed in to demo workspace.');
-    navigate(mode === 'signup' ? '/onboarding/profile' : '/app');
+
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      if (mode === 'reset') {
+        setResetSent(true);
+        showToast('Password reset preview (demo mode).', 'info');
+        return;
+      }
+      signInDemo(mode === 'signup' ? name.trim() : 'Demo User', email.trim(), 'user');
+      showToast('Signed in to demo workspace.', 'info');
+      navigate(mode === 'signup' ? '/onboarding/profile' : '/app');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      if (mode === 'reset') {
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: window.location.origin + '/auth?mode=reset',
+        });
+        if (resetError) throw resetError;
+        setResetSent(true);
+        showToast('If this account exists, a password reset email has been sent.', 'success');
+        return;
+      }
+
+      if (mode === 'signup') {
+        const { data, error: signupError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { data: { full_name: name.trim() } },
+        });
+        if (signupError) throw signupError;
+        if (!data.session) {
+          setSuccessMessage('Account request received. Check your email to verify your address before signing in.');
+          return;
+        }
+        signInDemo(name.trim(), email.trim(), 'user');
+        showToast('Account created. Continue your profile setup.');
+        navigate('/onboarding/profile');
+        return;
+      }
+
+      const { data, error: signinError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (signinError) throw signinError;
+      if (!data.user.email_confirmed_at) {
+        await supabase.auth.signOut();
+        throw new Error('Please verify your email address before continuing.');
+      }
+      signInDemo(
+        String(data.user.user_metadata?.full_name || email.split('@')[0]),
+        email.trim(),
+        'user',
+      );
+      showToast('Signed in successfully.');
+      navigate('/app');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Authentication failed. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const quickRoleEnter = (role: AppRole, target: string, displayName: string) => {
@@ -73,6 +133,7 @@ export function AuthPage() {
             </p>
 
             {error && <Alert tone="error" className="mt-4">{error}</Alert>}
+            {successMessage && <Alert tone="success" className="mt-4">{successMessage}</Alert>}
             {resetSent && mode === 'reset' && (
               <Alert tone="success" className="mt-4">
                 If an account exists for <strong>{email}</strong>, a reset email has been prepared (demo preview).
@@ -136,8 +197,8 @@ export function AuthPage() {
                 </div>
               )}
 
-              <Button type="submit" className="w-full" size="lg">
-                {mode === 'signin' ? 'Sign In' : mode === 'signup' ? 'Create Account' : 'Send Reset Link'}
+              <Button type="submit" className="w-full" size="lg" disabled={busy}>
+                {busy ? 'Please wait…' : mode === 'signin' ? 'Sign In' : mode === 'signup' ? 'Create Account' : 'Send Reset Link'}
               </Button>
             </form>
 
@@ -160,7 +221,7 @@ export function AuthPage() {
             </div>
           </Card>
 
-          <Card className="p-4">
+          {!isSupabaseConfigured && <Card className="p-4">
             <p className="text-xs font-semibold text-[#58665E] mb-2.5">Preview Role Workspaces (Demo Only)</p>
             <div className="grid grid-cols-3 gap-2">
               <Button variant="outline" size="sm" onClick={() => quickRoleEnter('user', '/app', 'Maya Lin')}>
@@ -176,7 +237,7 @@ export function AuthPage() {
             <p className="mt-2 text-[11px] text-[#58665E]">
               In production, roles and permissions are verified strictly server-side via Supabase Auth & RLS.
             </p>
-          </Card>
+          </Card>}
         </div>
       </main>
     </div>
