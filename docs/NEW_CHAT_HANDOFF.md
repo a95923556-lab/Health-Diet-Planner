@@ -6,66 +6,66 @@
 - Cloudflare Pages project: `health-diet-planner`
 - Production URL: https://health-diet-planner.pages.dev
 - Supabase project ref: `vjuqjbhedzuhdfjdxojo`
-- Cloudflare account: connected account (ID is in integration context)
 
-## Verified infrastructure
+## Infrastructure
 - R2 buckets created in APAC and verified:
   - `health-diet-planner-public`
   - `health-diet-planner-private`
   - `health-diet-planner-ai-temp`
-- Pages project has R2 bindings, Workers AI binding `AI`, Supabase public runtime/build variables, and Pages Functions enabled.
+- Cloudflare Pages Functions are enabled. Wrangler config binds all three R2 buckets and Workers AI as `AI`.
 - `functions/_routes.json` routes `/api/*` through Pages Functions.
-- `wrangler.jsonc` now describes the Pages project (not the unused standalone Worker scaffold).
-- `bun.lock` removed so Cloudflare Pages does not attempt a frozen Bun install after npm dependency changes. `.npmrc` uses legacy peer dependency resolution.
+- Production Pages deployment has succeeded for commit `a1b6793`; latest commit `5a632fc` is building at last check.
+- Pages build logs confirm npm install, Vite build, Wrangler Functions compilation, and deployment. Stale `bun.lock` was removed; `.npmrc` configures npm peer resolution.
+- No `package-lock.json` is committed yet; installs currently use `npm install`.
 
 ## Supabase database and security
-- Applied migrations `0001` through `0007` to the previously empty live project.
-- 50 public tables exist; verification query confirmed RLS enabled on all 50 and none disabled.
+- Applied migrations `0001`–`0007` to the formerly empty project.
+- 50 public tables exist; verification confirmed RLS enabled on all 50 and none disabled.
 - Anonymous role has no SELECT privilege on `profiles` or `health_profiles`.
-- RLS helper functions and auth profile trigger live in the non-exposed `private` schema.
-- Auth signup trigger creates a basic user profile with role `user`; role is not trusted from browser metadata.
-- Reference allergen and dietary restriction catalogs seeded.
-- Server-side AI quota: 5 requests/day for free users, 50/day for active premium subscribers.
-- Latest Supabase advisors: no health lints; security warning remains only for leaked-password protection being disabled; performance advisor reports unused indexes (informational).
+- SECURITY DEFINER helpers and auth profile trigger live in non-exposed `private` schema.
+- Auth signup trigger creates a basic `user` profile; role is never trusted from browser metadata.
+- Seeded 10 allergen references, 8 dietary restrictions, and 3 nutrition source references.
+- Server-side AI quota: 5 requests/day for free users; 50/day for active premium subscribers.
+- Advisors: no database health lints; only security warning is leaked-password protection disabled; performance advisor reports unused indexes (informational).
 
 ## Implemented in GitHub main
-- Supabase Auth signup, email/password sign-in, password reset, session hydration, and route guards.
-- Profile, health, preferences, allergen, dietary restriction, and safety disclosure persistence during onboarding.
-- Real user profile data loaded from RLS-protected tables; seeded demo personal records are cleared on real login.
-- Authenticated Pages Functions for:
+- Supabase signup, email/password login, password reset, session/profile hydration and route guards.
+- Onboarding persistence: health profile, preferences, safety disclosures, allergens and dietary restrictions.
+- Real-user login clears seeded demo personal records and hydrates profile data from RLS-protected tables.
+- Food diary, hydration and weight records now load from and write to Supabase.
+- Authenticated Pages Functions:
   - `GET /api/health`
   - `POST /api/ai/chat`
   - `POST /api/ai/recipe`
   - `POST /api/ai/food-identify`
   - `POST /api/billing/checkout` (explicitly disabled until Stripe is configured)
-- AI routes validate Supabase sessions, load saved allergens, merge active UI allergen choices, enforce server-side daily quota, validate request sizes, and use Workers AI.
-- Food scanner compresses/resizes photos in the browser, checks actual image signatures server-side, stores the image in temporary R2 and best-effort deletes it after inference.
-- Demo-only local account reset/delete controls hidden for configured Supabase deployments.
-- Nutritionist/recipe repositories no longer fall back to demo professionals/catalog items when live queries fail.
+- AI endpoints verify Supabase JWTs, load saved allergens, merge current UI allergen choices, enforce server-side quotas, validate inputs and use Workers AI.
+- Scanner photos are resized/re-encoded client-side, actual image signatures checked server-side, and temporary R2 objects best-effort deleted after inference.
+- Nutritionist/recipe repositories no longer fall back to demo records on live-query errors.
+- Demo-only account reset/delete controls hidden when Supabase is configured.
 
-## Current verification status at handoff update
-- Latest main commit: `800840a0df32c67ed588724441d07b10c73ffc8b`.
-- GitHub Actions CI run for that commit: https://github.com/a95923556-lab/Health-Diet-Planner/actions/runs/51573639436 — in progress at last check; verify final TypeScript, tests and Vite build results.
-- Cloudflare Pages deployment for that commit: https://0e963946.health-diet-planner.pages.dev — build stage active at last check; verify final deployment result and live `/api/health`.
-- Earlier Pages deployments failed because Cloudflare Pages detected stale `bun.lock` and ran `bun install --frozen-lockfile`; the lockfile has now been removed. Verify the latest deployment uses npm and succeeds.
-- No Workers AI inference was executed in verification because live inference can incur usage charges.
-- No live signup/login was tested with an owner account.
+## Latest verification
+- Latest main commit: `5a632fc2f35c5490ff829b879295e49bfddb6e4e`.
+- GitHub Actions CI passed for this commit: TypeScript, unit tests and Vite production build all successful.
+- Latest Cloudflare Pages deployment for `5a632fc` was at build stage at last check. Previous `a1b6793` deployment completed successfully.
+- Pages deployment logs confirm Functions compilation and R2/AI bindings configuration. `/api/health` has not been fetched from this runtime due the current environment's outbound DNS restriction; owner should open it manually.
+- Workers AI model IDs were verified in Cloudflare's model catalog; no inference call was run because live model use may incur charges.
+- No real owner signup/login test has been run.
 
-## Remaining production blockers / manual owner steps
-1. In Supabase Authentication → URL Configuration, set Site URL to `https://health-diet-planner.pages.dev` and allow that URL (plus required Pages preview URLs) for email redirects.
-2. Enable Supabase leaked-password protection. The advisor currently reports this as the only security warning.
-3. Configure production email SMTP/delivery and test verification/reset emails.
-4. User diary, water, weight, meal-plan, grocery, and chat history are not yet fully synchronized to Supabase; do not treat browser-local records as cloud-backed health records.
-5. Food/recipe catalog is not yet populated with reviewed, attributable production data; do not label demo seed nutrition values as verified.
-6. General private/public media upload and owner-authorized media retrieval are not complete; only the scanner's short-lived AI temporary object flow exists.
-7. Stripe checkout/webhooks remain intentionally disabled until real Stripe keys, product/price IDs, webhook secret, and test-mode validation are configured.
-8. No admin bootstrap workflow or full nutritionist verification/assignment workflow has been implemented.
-9. Owner manual acceptance is pending: sign up, verify email, sign in, complete onboarding, confirm allergen persistence, test AI routes, sign out, and repeat on another device after data sync is completed.
+## Remaining production gates / owner dashboard actions
+1. Supabase Authentication → URL Configuration: set Site URL to `https://health-diet-planner.pages.dev` and allow production plus required Pages preview redirect URLs.
+2. Enable Supabase leaked-password protection (the remaining security advisor warning).
+3. Configure production SMTP and test verification/reset email delivery.
+4. Meal plans, grocery/pantry data, habit logs, and AI conversation history still need full Supabase persistence/hydration. Do not treat those browser-local records as cloud-backed.
+5. Food/recipe catalogs are not yet populated with reviewed, attributable production records. Do not label demo nutrition values as verified.
+6. General public/private media upload and owner-authorized retrieval are not complete; only short-lived AI scanner storage exists.
+7. Stripe checkout/webhooks remain disabled until provider keys, price IDs, webhook secret and test-mode validation are configured.
+8. Admin bootstrap and complete nutritionist verification/assignment workflows remain incomplete.
+9. Manual owner acceptance remains pending: open `/api/health`, sign up, verify email, sign in, complete onboarding, confirm allergen persistence, test AI endpoints and sign out.
 
 ## Next actions
-1. Finish CI and Pages build for latest main commit; fix any actual failures.
-2. Test Pages `/api/health` and validate R2/AI bindings from the deployed function.
-3. Configure Supabase auth URL/email settings and leaked-password protection (owner dashboard step).
-4. Complete cloud persistence for core user records and verified catalog seed pipeline.
-5. Implement secure general media upload/retrieval and Stripe only after owner configuration.
-6. Update this handoff and roadmap with verified commit/deployment IDs.
+1. Confirm latest Pages deployment and open `https://health-diet-planner.pages.dev/api/health`.
+2. Complete Supabase auth URL, SMTP and leaked-password settings.
+3. Persist meal plans, groceries, habits and AI conversation history.
+4. Populate reviewed nutrition catalogs and implement secure general media upload/retrieval.
+5. Implement Stripe only after owner config and validate all roles and data ownership.
