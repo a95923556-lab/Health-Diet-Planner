@@ -541,7 +541,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         const userId = prev.healthProfile.user_id;
         const loggedAt = new Date().toISOString();
         if (client && prev.isAuthenticated) {
-          const { source_badge: _sourceBadge, ...databaseEntry } = entry;
+          const databaseEntry = { ...entry };
+          delete (databaseEntry as Partial<FoodDiaryEntry>).source_badge;
           void client.from('food_diary_entries').insert({
             ...databaseEntry,
             id,
