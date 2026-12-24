@@ -69,8 +69,8 @@ begin
     from pg_policies
     where schemaname = 'public'
   loop
-    new_qual := replace(replace(p.qual, 'private.is_admin()', 'private.is_admin()'), 'private.current_app_role()', 'private.current_app_role()');
-    new_check := replace(replace(p.with_check, 'private.is_admin()', 'private.is_admin()'), 'private.current_app_role()', 'private.current_app_role()');
+    new_qual := replace(replace(p.qual, 'is_admin()', 'private.is_admin()'), 'current_app_role()', 'private.current_app_role()');
+    new_check := replace(replace(p.with_check, 'is_admin()', 'private.is_admin()'), 'current_app_role()', 'private.current_app_role()');
     statement := format('alter policy %I on %I.%I', p.policyname, p.schemaname, p.tablename);
     if p.qual is not null then
       statement := statement || format(' using (%s)', new_qual);
