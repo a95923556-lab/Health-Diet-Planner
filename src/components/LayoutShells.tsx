@@ -283,6 +283,7 @@ export function AppShell({
   return (
     <div className="min-h-screen bg-[#F6F8F6] flex flex-col">
       <GlobalStatusBanners />
+      {state.cloudSyncWarning && <div role="alert" className="mx-4 mt-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">{state.cloudSyncWarning}</div>}
       <div className="flex flex-1">
         {/* Desktop 248px sidebar */}
         <aside className="hidden lg:flex w-[248px] shrink-0 flex-col border-e border-[#E1E9E3] bg-white sticky top-0 h-screen overflow-y-auto">
