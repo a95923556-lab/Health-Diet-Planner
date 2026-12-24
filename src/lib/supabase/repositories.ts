@@ -1,5 +1,5 @@
 import { getSupabaseClient } from './client';
-import { SEED_FOOD_ITEMS, SEED_NUTRITIONISTS, SEED_RECIPES } from '../../data/seedData';
+import { SEED_FOOD_ITEMS, SEED_RECIPES } from '../../data/seedData';
 import type { FoodItem, NutritionistProfile, Recipe } from '../../types/schema';
 
 export const recipeRepository = {
@@ -11,7 +11,7 @@ export const recipeRepository = {
       .select('*')
       .eq('status', 'published')
       .order('updated_at', { ascending: false });
-    if (error || !data) return SEED_RECIPES.filter((r) => r.status === 'published');
+    if (error || !data) return [];
     return data as unknown as Recipe[];
   },
 };
@@ -49,7 +49,7 @@ export const nutritionistRepository = {
       .from('nutritionist_profiles')
       .select('*')
       .eq('verification_status', 'verified');
-    if (error || !data) return SEED_NUTRITIONISTS;
+    if (error || !data) return [];
     return data as unknown as NutritionistProfile[];
   },
 };
