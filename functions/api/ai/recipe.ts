@@ -5,6 +5,7 @@ import {
   isResponse,
   json,
   loadUserAllergens,
+  mergeAllergens,
   PagesEnv,
   readJson,
 } from '../../_shared/runtime';
@@ -22,8 +23,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
   if (ingredients.some((item) => item.length > 80)) return json({ error: 'Each ingredient must be 80 characters or fewer.' }, 400);
   if (!env.AI) return json({ error: 'AI recipe service is not configured yet.' }, 503);
 
-  const allergens = await loadUserAllergens(user, request, env);
-  if (isResponse(allergens)) return allergens;
+  const savedAllergens = await loadUserAllergens(user, request, env);
+  if (isResponse(savedAllergens)) return savedAllergens;
+  const allergens = mergeAllergens(savedAllergens, body.allergens);
   const blockedIngredient = ingredients.find((item) => containsAllergen(item, allergens));
   if (blockedIngredient) return json({ error: `The ingredient “${blockedIngredient}” may conflict with your saved allergen profile. Remove it before generating a recipe.` }, 422);
 
