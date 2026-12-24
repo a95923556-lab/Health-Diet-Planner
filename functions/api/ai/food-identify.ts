@@ -4,6 +4,7 @@ import {
   isResponse,
   json,
   loadUserAllergens,
+  mergeAllergens,
   PagesEnv,
 } from '../../_shared/runtime';
 
@@ -35,8 +36,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
   }
   if (!env.AI) return json({ error: 'AI food scanner is not configured yet.' }, 503);
 
-  const allergens = await loadUserAllergens(user, request, env);
-  if (isResponse(allergens)) return allergens;
+  const savedAllergens = await loadUserAllergens(user, request, env);
+  if (isResponse(savedAllergens)) return savedAllergens;
+  const allergens = mergeAllergens(savedAllergens, body.allergens);
 
   let tempKey: string | undefined;
   try {
