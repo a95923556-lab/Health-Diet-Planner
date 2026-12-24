@@ -400,6 +400,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         consultationRequests: [],
         planReviews: [],
         supportTickets: [],
+        recipes: [],
+        foodItems: [],
+        nutritionists: [],
+        savedRecipeIds: [],
+        adminUsers: [],
+        auditLogs: [],
+        safetyEvents: [],
       }));
     };
 
