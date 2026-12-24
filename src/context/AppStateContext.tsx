@@ -85,6 +85,7 @@ interface PersistedState {
   featureFlags: PlatformFeatureFlag[];
   auditLogs: AdminAuditLog[];
   safetyEvents: AiSafetyEvent[];
+  cloudSyncWarning: string;
   freeAiDailyLimit: number;
   premiumAiDailyLimit: number;
   aiScannerEnabled: boolean;
@@ -286,13 +287,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       }
 
       // User role and health data are loaded from RLS-protected database rows, never from browser metadata.
-      const [profileResult, healthResult, preferencesResult, allergensResult, restrictionsResult, safetyResult] = await Promise.all([
+      const [profileResult, healthResult, preferencesResult, allergensResult, restrictionsResult, safetyResult, diaryResult, waterResult, weightResult] = await Promise.all([
         supabase.from('profiles').select('role, full_name').eq('id', user.id).maybeSingle(),
         supabase.from('health_profiles').select('*').eq('user_id', user.id).maybeSingle(),
         supabase.from('user_preferences').select('*').eq('user_id', user.id).maybeSingle(),
         supabase.from('user_allergens').select('custom_label, allergens(code)').eq('user_id', user.id),
         supabase.from('user_dietary_restrictions').select('dietary_restrictions(code)').eq('user_id', user.id),
         supabase.from('safety_disclosures').select('*').eq('user_id', user.id).maybeSingle(),
+        supabase.from('food_diary_entries').select('*').eq('user_id', user.id).order('logged_at', { ascending: false }).limit(500),
+        supabase.from('water_logs').select('*').eq('user_id', user.id).order('logged_at', { ascending: false }).limit(500),
+        supabase.from('weight_entries').select('*').eq('user_id', user.id).order('date_iso', { ascending: false }).limit(500),
       ]);
       if (!active) return;
 
@@ -390,11 +394,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           summary_note: 'Complete your profile to start building a plan.',
           updated_at: now,
         },
-        diaryEntries: [],
-        waterLogs: [],
+        diaryEntries: (diaryResult.data || []).map((row) => ({ ...row, source_badge: 'Internal' as const })),
+        waterLogs: waterResult.data || [],
         habits: [],
         habitLogs: [],
-        weightEntries: [],
+        weightEntries: weightResult.data || [],
         groceryItems: [],
         pantryItems: [],
         aiMessages: [],
@@ -409,6 +413,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         adminUsers: [],
         auditLogs: [],
         safetyEvents: [],
+        cloudSyncWarning: '',
       }));
     };
 
@@ -530,42 +535,57 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         recipes: prev.recipes.map((r) => (r.id === recipe.id ? recipe : r)),
       })),
     addDiaryEntry: (entry) =>
-      setState((prev) => ({
-        ...prev,
-        diaryEntries: [
-          ...prev.diaryEntries,
-          {
+      setState((prev) => {
+        const client = getSupabaseClient();
+        const id = crypto.randomUUID();
+        const userId = prev.healthProfile.user_id;
+        const loggedAt = new Date().toISOString();
+        if (client && prev.isAuthenticated) {
+          void client.from('food_diary_entries').insert({
             ...entry,
-            id: `de-${Date.now()}`,
-            user_id: 'demo-user',
-            logged_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          },
-        ],
-      })),
-    removeDiaryEntry: (entryId) =>
-      setState((prev) => ({
-        ...prev,
-        diaryEntries: prev.diaryEntries.filter((e) => e.id !== entryId),
-      })),
+            id,
+            user_id: userId,
+          }).then(({ error }) => {
+            if (error) setState((current) => ({ ...current, cloudSyncWarning: 'A food diary entry could not sync. Please check your connection and try again.' }));
+          });
+        }
+        return {
+          ...prev,
+          diaryEntries: [...prev.diaryEntries, { ...entry, id, user_id: userId, logged_at: loggedAt }],
+        };
+      }),
+    removeDiaryEntry: (entryId) => {
+      const client = getSupabaseClient();
+      if (client && /^[0-9a-f-]{36}$/i.test(entryId)) {
+        void client.from('food_diary_entries').delete().eq('id', entryId);
+      }
+      setState((prev) => ({ ...prev, diaryEntries: prev.diaryEntries.filter((e) => e.id !== entryId) }));
+    },
     addWaterLog: (amountMl) =>
-      setState((prev) => ({
-        ...prev,
-        waterLogs: [
-          ...prev.waterLogs,
-          {
-            id: `wl-${Date.now()}`,
-            user_id: 'demo-user',
-            date_iso: getTodayIso(),
-            amount_ml: amountMl,
-            logged_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          },
-        ],
-      })),
-    removeWaterLog: (logId) =>
-      setState((prev) => ({
-        ...prev,
-        waterLogs: prev.waterLogs.filter((l) => l.id !== logId),
-      })),
+      setState((prev) => {
+        const client = getSupabaseClient();
+        const id = crypto.randomUUID();
+        const userId = prev.healthProfile.user_id;
+        const dateIso = getTodayIso();
+        const loggedAt = new Date().toISOString();
+        if (client && prev.isAuthenticated) {
+          void client.from('water_logs').insert({ id, user_id: userId, date_iso: dateIso, amount_ml: amountMl, logged_at: loggedAt })
+            .then(({ error }) => {
+              if (error) setState((current) => ({ ...current, cloudSyncWarning: 'A hydration log could not sync. Please check your connection and try again.' }));
+            });
+        }
+        return {
+          ...prev,
+          waterLogs: [...prev.waterLogs, { id, user_id: userId, date_iso: dateIso, amount_ml: amountMl, logged_at: loggedAt }],
+        };
+      }),
+    removeWaterLog: (logId) => {
+      const client = getSupabaseClient();
+      if (client && /^[0-9a-f-]{36}$/i.test(logId)) {
+        void client.from('water_logs').delete().eq('id', logId);
+      }
+      setState((prev) => ({ ...prev, waterLogs: prev.waterLogs.filter((l) => l.id !== logId) }));
+    },
     toggleHabitToday: (habitId) =>
       setState((prev) => {
         const today = getTodayIso();
@@ -595,14 +615,24 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         ],
       })),
     addWeightEntry: (weightKg, note) =>
-      setState((prev) => ({
-        ...prev,
-        weightEntries: [
-          ...prev.weightEntries,
-          { id: `we-${Date.now()}`, user_id: 'demo-user', date_iso: getTodayIso(), weight_kg: weightKg, note },
-        ],
-        healthProfile: { ...prev.healthProfile, current_weight_kg: weightKg },
-      })),
+      setState((prev) => {
+        const client = getSupabaseClient();
+        const id = crypto.randomUUID();
+        const userId = prev.healthProfile.user_id;
+        const dateIso = getTodayIso();
+        if (client && prev.isAuthenticated) {
+          void client.from('weight_entries').insert({ id, user_id: userId, date_iso: dateIso, weight_kg: weightKg, note })
+            .then(({ error }) => {
+              if (error) setState((current) => ({ ...current, cloudSyncWarning: 'A weight entry could not sync. Please check your connection and try again.' }));
+            });
+          void client.from('health_profiles').update({ current_weight_kg: weightKg }).eq('user_id', userId);
+        }
+        return {
+          ...prev,
+          weightEntries: [...prev.weightEntries, { id, user_id: userId, date_iso: dateIso, weight_kg: weightKg, note }],
+          healthProfile: { ...prev.healthProfile, current_weight_kg: weightKg },
+        };
+      }),
     toggleGroceryItem: (itemId) =>
       setState((prev) => ({
         ...prev,
