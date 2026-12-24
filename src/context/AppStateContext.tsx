@@ -55,6 +55,7 @@ interface PersistedState {
   role: AppRole;
   tier: SubscriptionTier;
   isAuthenticated: boolean;
+  authInitialized: boolean;
   userName: string;
   userEmail: string;
   healthProfile: HealthProfile;
@@ -97,6 +98,7 @@ const DEFAULT_STATE: PersistedState = {
   role: 'user',
   tier: 'free',
   isAuthenticated: true,
+  authInitialized: true,
   userName: 'Maya Lin',
   userEmail: 'maya.lin@example.com',
   healthProfile: {
@@ -252,7 +254,7 @@ const AppStateContext = createContext<AppStateContextValue | null>(null);
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<PersistedState>(() => {
     const initial = loadInitialState();
-    return isSupabaseConfigured ? { ...initial, isAuthenticated: false, role: 'guest' } : initial;
+    return isSupabaseConfigured ? { ...initial, isAuthenticated: false, authInitialized: false, role: 'guest' } : initial;
   });
 
   useEffect(() => {
@@ -272,7 +274,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       if (!active) return;
       const user = session?.user;
       if (!user || !user.email_confirmed_at) {
-        setState((prev) => ({ ...prev, isAuthenticated: false, role: 'guest', userName: '', userEmail: '' }));
+        setState((prev) => ({ ...prev, isAuthenticated: false, authInitialized: true, role: 'guest', userName: '', userEmail: '' }));
         return;
       }
 
@@ -280,6 +282,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setState((prev) => ({
         ...prev,
         isAuthenticated: true,
+        authInitialized: true,
         role: 'user',
         userName: user.user_metadata?.full_name || user.email?.split('@')[0] || '',
         userEmail: user.email || '',
