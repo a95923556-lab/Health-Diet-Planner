@@ -53,6 +53,7 @@ function AutoStartGate() {
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { state } = useAppState();
   const location = useLocation();
+  if (!state.authInitialized) return <div className="min-h-screen grid place-items-center text-sm text-[#58665E]">Checking your session…</div>;
   if (!state.isAuthenticated) {
     return <Navigate to="/auth" replace state={{ from: location.pathname }} />;
   }
@@ -61,6 +62,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 
 function RequireRole({ role, children }: { role: 'nutritionist' | 'admin'; children: React.ReactNode }) {
   const { state } = useAppState();
+  if (!state.authInitialized) return <div className="min-h-screen grid place-items-center text-sm text-[#58665E]">Checking your session…</div>;
   if (!state.isAuthenticated) return <Navigate to="/auth" replace />;
   if (state.role !== role && state.role !== 'admin') return <Navigate to="/app" replace />;
   return <>{children}</>;
