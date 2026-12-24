@@ -106,3 +106,10 @@ export function containsAllergen(value: string, allergens: string[]): boolean {
   const normalized = value.toLowerCase();
   return allergens.some((allergen) => allergen.trim().length > 1 && normalized.includes(allergen.toLowerCase()));
 }
+
+export function mergeAllergens(saved: string[], supplied: unknown): string[] {
+  const clientValues = Array.isArray(supplied)
+    ? supplied.filter((value): value is string => typeof value === 'string').map((value) => value.trim()).filter(Boolean).slice(0, 30)
+    : [];
+  return [...new Set([...saved, ...clientValues])];
+}
