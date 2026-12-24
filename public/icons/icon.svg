@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#176B4D"/>
+  <!-- Leaf & Bowl mark from Health Diet Planner -->
+  <path d="M168 272C168 205 215 156 266 156C317 156 344 205 344 272H168Z" fill="#C7E98B"/>
+  <path d="M274 156C258 198 242 232 222 272" stroke="#176B4D" stroke-width="18" stroke-linecap="round"/>
+  <path d="M144 282H368C368 344 318 394 256 394C194 394 144 344 144 282Z" fill="#FFFFFF"/>
+</svg>

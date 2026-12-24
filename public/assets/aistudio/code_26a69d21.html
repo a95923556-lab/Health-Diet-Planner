@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Nutrition Assistant — Health Diet Planner</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#176B4D',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#104B38',
+        'on-primary-dark': '#FFFFFF',
+        'primary-soft': '#E7F4ED',
+        'on-primary-soft': '#104B38',
+        'accent': '#C7E98B',
+        'on-accent': '#192820',
+        'background': '#F6F8F6',
+        'on-background': '#192820',
+        'surface': '#FFFFFF',
+        'on-surface': '#192820',
+        'surface-muted': '#EEF3EF',
+        'on-surface-muted': '#192820',
+        'text-primary': '#192820',
+        'text-secondary': '#58665E',
+        'border': '#E1E9E3',
+        'outline': '#58665E',
+        'success': '#23845B',
+        'on-success': '#FFFFFF',
+        'success-soft': '#E7F4ED',
+        'on-success-soft': '#104B38',
+        'warning': '#B7791F',
+        'on-warning': '#1F1F1F',
+        'warning-soft': '#FEF6E6',
+        'on-warning-soft': '#7C4D0B',
+        'error': '#B83E3E',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FDECEC',
+        'on-error-soft': '#8B2626',
+        'info': '#3C78A8',
+        'on-info': '#FFFFFF',
+        'info-soft': '#EBF3FA',
+        'on-info-soft': '#1E4C72',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-[248px] shrink-0 bg-surface border-r border-border flex flex-col justify-between p-4">
+      <div class="flex flex-col gap-6">
+        <a href="/" class="flex items-center gap-2.5 px-2 pt-1">
+          <span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">eco</span>
+          </span>
+          <span class="font-headline text-headline-sm text-text-primary">Health Diet Planner</span>
+        </a>
+        <nav aria-label="App navigation" class="flex flex-col gap-1">
+          <a href="/app" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="/app/diet-plans/:planId" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+            <span>Diet Plans</span>
+          </a>
+          <a href="/app/meal-planner" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span>Meal Planner</span>
+          </a>
+          <a href="/recipes" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>
+            <span>Recipes</span>
+          </a>
+          <a href="/app/foods" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">nutrition</span>
+            <span>Food Database</span>
+          </a>
+          <a href="/app/diary" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">book</span>
+            <span>Food Diary</span>
+          </a>
+          <a href="/app/progress" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">insights</span>
+            <span>Progress</span>
+          </a>
+          <a href="/app/hydration" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">water_drop</span>
+            <span>Hydration</span>
+          </a>
+          <a href="/app/grocery-list" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_basket</span>
+            <span>Grocery List</span>
+          </a>
+          <a href="/app/assistant" class="min-h-[44px] px-3 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat_bubble_outline</span>
+            <span>AI Assistant</span>
+          </a>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-border flex flex-col gap-1">
+        <a href="/nutritionists" class="min-h-[40px] px-3 rounded-md text-text-secondary hover:bg-surface-muted font-label text-label-md flex items-center gap-3">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+          <span>Nutritionists</span>
+        </a>
+        <a href="/app/settings" class="min-h-[40px] px-3 rounded-md text-text-secondary hover:bg-surface-muted font-label text-label-md flex items-center gap-3">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-border px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <h1 class="font-headline text-headline-sm text-text-primary">AI Nutrition Assistant</h1>
+          <span class="px-2.5 py-1 rounded-full bg-info-soft text-on-info-soft text-label-sm font-label">General Education · Not Medical Advice</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" class="min-h-[40px] px-3.5 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+            <span>Personalization: On (Nut-free)</span>
+          </button>
+          <div class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md flex items-center justify-center">AO</div>
+        </div>
+      </header>
+
+      <main class="max-w-[1440px] w-full mx-auto px-8 py-6 grid grid-cols-12 gap-6 items-start">
+        <!-- Recent Conversations -->
+        <aside class="col-span-3 bg-surface border border-border rounded-xl p-4 flex flex-col gap-3">
+          <button type="button" class="min-h-[44px] w-full rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-dark inline-flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>New Conversation</span>
+          </button>
+          <div class="flex flex-col gap-1 pt-2">
+            <button type="button" class="text-left p-3 rounded-lg bg-primary-soft text-on-primary-soft font-label text-label-md">Balanced work-week lunches</button>
+            <button type="button" class="text-left p-3 rounded-lg hover:bg-surface-muted text-text-primary text-body-md">Explain oat milk nutrition label</button>
+            <button type="button" class="text-left p-3 rounded-lg hover:bg-surface-muted text-text-primary text-body-md">Sunday batch-prep ideas</button>
+          </div>
+          <div class="mt-2 pt-3 border-t border-border text-label-sm text-text-secondary">
+            For medical symptoms, medication interactions, pregnancy, or eating-disorder support, please consult a qualified healthcare professional.
+          </div>
+        </aside>
+
+        <!-- Chat Workspace -->
+        <section class="col-span-9 bg-surface border border-border rounded-xl p-6 flex flex-col gap-5">
+          <!-- Suggested Prompt Chips -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface-muted hover:bg-primary-soft text-text-primary text-label-sm font-label">Help me plan balanced lunches</button>
+            <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface-muted hover:bg-primary-soft text-text-primary text-label-sm font-label">Suggest a recipe with these ingredients</button>
+            <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface-muted hover:bg-primary-soft text-text-primary text-label-sm font-label">Explain a nutrition label</button>
+            <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface-muted hover:bg-primary-soft text-text-primary text-label-sm font-label">Give me meal-prep ideas</button>
+          </div>
+
+          <!-- User Message -->
+          <div class="self-end max-w-xl bg-primary text-on-primary rounded-xl px-4 py-3 text-body-md">
+            Help me plan 3 balanced, nut-free lunches I can prep in under 20 minutes.
+          </div>
+
+          <!-- AI Response -->
+          <div class="bg-surface-muted border border-border rounded-xl p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-surface text-text-primary border border-border text-label-sm font-label">AI-generated suggestion · Personalization active</span>
+              <span class="text-label-sm text-text-secondary">Nut-free · Plant-forward</span>
+            </div>
+            <div class="text-body-md text-text-primary flex flex-col gap-2">
+              <p>Here are three nut-free lunch ideas that combine protein, fiber-rich grains, and vegetables:</p>
+              <ul class="list-disc list-inside flex flex-col gap-1.5">
+                <li><strong>Mediterranean Chickpea Quinoa Bowl:</strong> Chickpeas, cooked quinoa, cucumber, cherry tomatoes, and lemon-tahini dressing (sesame-based, nut-free).</li>
+                <li><strong>Spiced Red Lentil Soup + Whole-Grain Toast:</strong> Batch-cook lentils on Sunday; reheat in 5 minutes with fresh spinach.</li>
+                <li><strong>Sesame Tofu &amp; Bok Choy Stir-Fry:</strong> Pan-seared tofu with steamed rice and edamame.</li>
+              </ul>
+            </div>
+            <div class="flex flex-wrap gap-2.5 pt-2 border-t border-border">
+              <a href="/app/ai-recipes" class="min-h-10 px-3.5 rounded-md bg-surface border border-border text-text-primary font-label text-label-sm hover:bg-primary-soft inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark_add</span>
+                <span>Save Recipe</span>
+              </a>
+              <a href="/app/meal-planner" class="min-h-10 px-3.5 rounded-md bg-surface border border-border text-text-primary font-label text-label-sm hover:bg-primary-soft inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_add_on</span>
+                <span>Add to Meal Plan</span>
+              </a>
+              <a href="/app/grocery-list" class="min-h-10 px-3.5 rounded-md bg-surface border border-border text-text-primary font-label text-label-sm hover:bg-primary-soft inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shopping_basket</span>
+                <span>Create Grocery List</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Composer -->
+          <div class="flex items-center gap-3 pt-2">
+            <input type="text" placeholder="Ask a nutrition or meal-planning question..." aria-label="Message AI Nutrition Assistant" class="min-h-[48px] flex-1 rounded-md border-border bg-surface text-body-md">
+            <button type="button" class="min-h-[48px] px-5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark inline-flex items-center gap-1.5">
+              <span>Send</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

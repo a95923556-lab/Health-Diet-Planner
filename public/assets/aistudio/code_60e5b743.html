@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Users &amp; Roles — Health Diet Planner</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#176B4D',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#104B38',
+        'on-primary-dark': '#FFFFFF',
+        'primary-soft': '#E7F4ED',
+        'on-primary-soft': '#104B38',
+        'accent': '#C7E98B',
+        'on-accent': '#192820',
+        'background': '#F6F8F6',
+        'on-background': '#192820',
+        'surface': '#FFFFFF',
+        'on-surface': '#192820',
+        'surface-muted': '#EEF3EF',
+        'on-surface-muted': '#192820',
+        'text-primary': '#192820',
+        'text-secondary': '#58665E',
+        'border': '#E1E9E3',
+        'outline': '#58665E',
+        'success': '#23845B',
+        'on-success': '#FFFFFF',
+        'success-soft': '#E7F4ED',
+        'on-success-soft': '#104B38',
+        'warning': '#B7791F',
+        'on-warning': '#1F1F1F',
+        'warning-soft': '#FEF6E6',
+        'on-warning-soft': '#7C4D0B',
+        'error': '#B83E3E',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FDECEC',
+        'on-error-soft': '#8B2626',
+        'info': '#3C78A8',
+        'on-info': '#FFFFFF',
+        'info-soft': '#EBF3FA',
+        'on-info-soft': '#1E4C72',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Admin Console Sidebar -->
+    <aside class="w-[248px] shrink-0 bg-surface border-r border-border flex flex-col justify-between p-4">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-2.5 px-2 pt-1">
+          <span class="w-8 h-8 rounded-md bg-text-primary text-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+          </span>
+          <div>
+            <span class="font-headline text-label-lg text-text-primary block">Admin Console</span>
+            <span class="text-label-sm text-text-secondary">Demo / Staging</span>
+          </div>
+        </div>
+        <nav aria-label="Admin navigation" class="flex flex-col gap-1">
+          <a href="/admin" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="/admin/users" aria-current="page" class="min-h-[44px] px-3 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">manage_accounts</span>
+            <span>Users &amp; Roles</span>
+          </a>
+          <a href="/admin/catalog" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+            <span>Content &amp; Catalog</span>
+          </a>
+          <a href="/admin/ai-analytics" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitoring</span>
+            <span>AI &amp; Analytics</span>
+          </a>
+          <a href="/admin/settings" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+            <span>System Settings</span>
+          </a>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-border">
+        <a href="/" class="min-h-[40px] px-3 rounded-md text-text-secondary hover:bg-surface-muted font-label text-label-md flex items-center gap-3">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span>Exit Admin</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-border px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 max-w-lg">
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input id="userSearch" type="search" placeholder="Search users by name, email, or account ID..." aria-label="Search users" class="min-h-[40px] w-full pl-9 pr-4 rounded-md border-border bg-surface text-body-md">
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-full bg-warning-soft text-on-warning-soft text-label-sm font-label">Sample Demo Data · Access Logged</span>
+          <div class="w-10 h-10 rounded-full bg-text-primary text-surface font-label text-label-md flex items-center justify-center">AD</div>
+        </div>
+      </header>
+
+      <main class="max-w-[1440px] w-full mx-auto px-8 py-8 flex flex-col gap-6">
+        <section class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary">Users &amp; Roles</h1>
+            <p class="text-body-md text-text-secondary">Manage roles, membership entitlements, and account support. Personal nutrition logs remain hidden by default and all admin views are audit-logged.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="showBanner(&#39;success&#39;, &#39;Role update applied and recorded in audit log.&#39;)" class="min-h-[40px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted">Export Safe Directory</button>
+          </div>
+        </section>
+
+        <!-- Feedback Banner -->
+        <div id="feedbackBanner" hidden class="rounded-lg border border-border p-4 flex items-center justify-between gap-3 bg-success-soft text-on-success-soft">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            <span id="feedbackText" class="text-body-md font-medium">Action completed.</span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;feedbackBanner&#39;).hidden=true" class="min-h-[40px] px-3 rounded-md text-label-md font-label hover:bg-surface/60">Dismiss</button>
+        </div>
+
+        <!-- Privacy Notice -->
+        <div class="bg-info-soft border border-border rounded-lg p-4 flex items-center gap-3 text-on-info-soft">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">verified_user</span>
+          <p class="text-body-md">Data minimization active: Food diaries, health notes, and private nutritionist chats are excluded from admin user records.</p>
+        </div>
+
+        <!-- Filters Bar -->
+        <section class="bg-surface border border-border rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="roleFilter" aria-label="Filter by role" onchange="filterUsers()" class="min-h-[40px] rounded-md border-border bg-surface text-body-md px-3">
+              <option value="all">All Roles</option>
+              <option value="User">User</option>
+              <option value="Nutritionist">Nutritionist</option>
+              <option value="Admin">Admin</option>
+            </select>
+            <select id="statusFilter" aria-label="Filter by account status" onchange="filterUsers()" class="min-h-[40px] rounded-md border-border bg-surface text-body-md px-3">
+              <option value="all">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Pending">Pending Verification</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+            <select aria-label="Filter by membership" class="min-h-[40px] rounded-md border-border bg-surface text-body-md px-3">
+              <option value="all">All Memberships</option>
+              <option value="Free">Free</option>
+              <option value="Premium">Premium</option>
+            </select>
+            <select aria-label="Filter by registration date" class="min-h-[40px] rounded-md border-border bg-surface text-body-md px-3">
+              <option>Joined: Last 90 days</option>
+              <option>Joined: Last 30 days</option>
+              <option>Joined: All time</option>
+            </select>
+            <button type="button" onclick="resetFilters()" class="min-h-[40px] px-3 rounded-md text-text-secondary hover:bg-surface-muted font-label text-label-md">Reset</button>
+          </div>
+          <div id="bulkBar" hidden class="flex items-center gap-2 bg-surface-muted px-3 py-1.5 rounded-lg border border-border">
+            <span id="bulkCount" class="text-label-md font-label text-text-primary tabular-nums">0 selected</span>
+            <button type="button" onclick="openConfirm(&#39;Suspend 2 selected accounts?&#39;, &#39;Suspended users cannot sign in until reactivated.&#39;)" class="min-h-[40px] px-3 rounded-md bg-error-soft text-on-error-soft font-label text-label-sm">Bulk Suspend</button>
+          </div>
+        </section>
+
+        <!-- Users Table + Detail Drawer Grid -->
+        <div class="grid grid-cols-12 gap-6 items-start">
+          <section class="col-span-8 bg-surface border border-border rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-muted border-b border-border text-label-sm text-text-secondary">
+                  <tr>
+                    <th class="py-3 px-4 w-10"><input type="checkbox" aria-label="Select all users" onchange="toggleAll(this)" class="rounded border-border text-primary"></th>
+                    <th class="py-3 px-4 font-label">User</th>
+                    <th class="py-3 px-4 font-label">Role</th>
+                    <th class="py-3 px-4 font-label">Status</th>
+                    <th class="py-3 px-4 font-label">Membership</th>
+                    <th class="py-3 px-4 font-label">Joined</th>
+                    <th class="py-3 px-4 font-label text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="userTableBody" class="divide-y divide-border text-body-md">
+                  <tr data-role="User" data-status="Active" class="hover:bg-background/60">
+                    <td class="py-3.5 px-4"><input type="checkbox" aria-label="Select Maya Lin" onchange="updateBulk()" class="row-check rounded border-border text-primary"></td>
+                    <td class="py-3.5 px-4">
+                      <div class="font-medium text-text-primary">Maya Lin</div>
+                      <div class="text-label-sm text-text-secondary">maya.lin@example.com</div>
+                    </td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-surface-muted text-text-primary text-label-sm font-label">User</span></td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft text-label-sm font-label">Active</span></td>
+                    <td class="py-3.5 px-4 text-text-primary">Premium</td>
+                    <td class="py-3.5 px-4 text-text-secondary tabular-nums">Oct 14, 2026</td>
+                    <td class="py-3.5 px-4 text-right">
+                      <button type="button" onclick="selectUser(&#39;Maya Lin&#39;, &#39;maya.lin@example.com&#39;, &#39;User&#39;, &#39;Active&#39;, &#39;Premium&#39;, &#39;Oct 14, 2026&#39;)" class="min-h-[40px] px-3 rounded-md border border-border text-label-sm font-label hover:bg-surface-muted">Inspect</button>
+                    </td>
+                  </tr>
+                  <tr data-role="Nutritionist" data-status="Pending" class="hover:bg-background/60">
+                    <td class="py-3.5 px-4"><input type="checkbox" aria-label="Select Dr. Tariq Mahmood" onchange="updateBulk()" class="row-check rounded border-border text-primary"></td>
+                    <td class="py-3.5 px-4">
+                      <div class="font-medium text-text-primary">Tariq Mahmood, RD</div>
+                      <div class="text-label-sm text-text-secondary">t.mahmood@example.com</div>
+                    </td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft text-label-sm font-label">Nutritionist</span></td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft text-label-sm font-label">Pending</span></td>
+                    <td class="py-3.5 px-4 text-text-secondary">Verified Pro</td>
+                    <td class="py-3.5 px-4 text-text-secondary tabular-nums">Dec 02, 2026</td>
+                    <td class="py-3.5 px-4 text-right">
+                      <button type="button" onclick="selectUser(&#39;Tariq Mahmood, RD&#39;, &#39;t.mahmood@example.com&#39;, &#39;Nutritionist&#39;, &#39;Pending&#39;, &#39;Verified Pro&#39;, &#39;Dec 02, 2026&#39;)" class="min-h-[40px] px-3 rounded-md border border-border text-label-sm font-label hover:bg-surface-muted">Inspect</button>
+                    </td>
+                  </tr>
+                  <tr data-role="Admin" data-status="Active" class="hover:bg-background/60">
+                    <td class="py-3.5 px-4"><input type="checkbox" aria-label="Select Elena Rostova" onchange="updateBulk()" class="row-check rounded border-border text-primary"></td>
+                    <td class="py-3.5 px-4">
+                      <div class="font-medium text-text-primary">Elena Rostova</div>
+                      <div class="text-label-sm text-text-secondary">elena.admin@example.com</div>
+                    </td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-text-primary text-surface text-label-sm font-label">Admin</span></td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft text-label-sm font-label">Active</span></td>
+                    <td class="py-3.5 px-4 text-text-secondary">Staff</td>
+                    <td class="py-3.5 px-4 text-text-secondary tabular-nums">Aug 09, 2026</td>
+                    <td class="py-3.5 px-4 text-right">
+                      <button type="button" onclick="selectUser(&#39;Elena Rostova&#39;, &#39;elena.admin@example.com&#39;, &#39;Admin&#39;, &#39;Active&#39;, &#39;Staff&#39;, &#39;Aug 09, 2026&#39;)" class="min-h-[40px] px-3 rounded-md border border-border text-label-sm font-label hover:bg-surface-muted">Inspect</button>
+                    </td>
+                  </tr>
+                  <tr data-role="User" data-status="Suspended" class="hover:bg-background/60">
+                    <td class="py-3.5 px-4"><input type="checkbox" aria-label="Select Jordan Vance" onchange="updateBulk()" class="row-check rounded border-border text-primary"></td>
+                    <td class="py-3.5 px-4">
+                      <div class="font-medium text-text-primary">Jordan Vance</div>
+                      <div class="text-label-sm text-text-secondary">j.vance@example.com</div>
+                    </td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-surface-muted text-text-primary text-label-sm font-label">User</span></td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-error-soft text-on-error-soft text-label-sm font-label">Suspended</span></td>
+                    <td class="py-3.5 px-4 text-text-secondary">Free</td>
+                    <td class="py-3.5 px-4 text-text-secondary tabular-nums">Nov 19, 2026</td>
+                    <td class="py-3.5 px-4 text-right">
+                      <button type="button" onclick="selectUser(&#39;Jordan Vance&#39;, &#39;j.vance@example.com&#39;, &#39;User&#39;, &#39;Suspended&#39;, &#39;Free&#39;, &#39;Nov 19, 2026&#39;)" class="min-h-[40px] px-3 rounded-md border border-border text-label-sm font-label hover:bg-surface-muted">Inspect</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="emptyUsersState" hidden class="p-10 text-center flex flex-col items-center gap-3">
+              <span class="material-symbols-outlined text-[36px] text-text-secondary" aria-hidden="true">person_search</span>
+              <p class="font-headline text-headline-sm text-text-primary">No matching accounts</p>
+              <p class="text-body-md text-text-secondary">Adjust your role or status filters to view accounts.</p>
+              <button type="button" onclick="resetFilters()" class="min-h-[40px] px-4 rounded-md border border-border font-label text-label-md hover:bg-surface-muted">Clear Filters</button>
+            </div>
+          </section>
+
+          <!-- User Detail Drawer -->
+          <aside class="col-span-4 bg-surface border border-border rounded-xl p-6 flex flex-col gap-5" aria-label="User detail panel">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-label-sm text-text-secondary uppercase tracking-wide">Account Metadata</span>
+                <h2 id="drawerName" class="font-headline text-headline-sm text-text-primary mt-0.5">Maya Lin</h2>
+                <p id="drawerEmail" class="text-body-md text-text-secondary">maya.lin@example.com</p>
+              </div>
+              <span id="drawerStatus" class="px-2.5 py-1 rounded-full bg-success-soft text-on-success-soft text-label-sm font-label">Active</span>
+            </div>
+
+            <div class="border-t border-border pt-4 grid grid-cols-2 gap-3 text-body-md">
+              <div>
+                <span class="text-label-sm text-text-secondary block">Role</span>
+                <span id="drawerRole" class="font-medium text-text-primary">User</span>
+              </div>
+              <div>
+                <span class="text-label-sm text-text-secondary block">Membership</span>
+                <span id="drawerMembership" class="font-medium text-text-primary">Premium</span>
+              </div>
+              <div>
+                <span class="text-label-sm text-text-secondary block">Joined</span>
+                <span id="drawerJoined" class="font-medium text-text-primary tabular-nums">Oct 14, 2026</span>
+              </div>
+              <div>
+                <span class="text-label-sm text-text-secondary block">Consent &amp; Privacy</span>
+                <span class="font-medium text-primary">GDPR Verified</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-muted rounded-lg p-3.5 flex flex-col gap-1">
+              <span class="text-label-sm font-label text-text-primary">Support Flags</span>
+              <span class="text-body-md text-text-secondary">No open billing disputes or safety flags.</span>
+            </div>
+
+            <div class="border-t border-border pt-4 flex flex-col gap-3">
+              <label for="roleAssign" class="text-label-md font-label text-text-primary">Change Role (Audit Logged)</label>
+              <select id="roleAssign" class="min-h-[40px] rounded-md border-border bg-surface text-body-md px-3">
+                <option value="User">User</option>
+                <option value="Premium">Premium Entitlement</option>
+                <option value="Nutritionist">Nutritionist (Requires Verification)</option>
+                <option value="Admin">Admin (High-Risk Role)</option>
+              </select>
+              <button type="button" onclick="openConfirm(&#39;Confirm Role Change&#39;, &#39;High-risk role changes require a documented reason and are logged in the admin audit trail.&#39;)" class="min-h-[44px] w-full rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-dark">Apply Role Change</button>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="openConfirm(&#39;Suspend Account&#39;, &#39;This user will be signed out and blocked from accessing their plan until reactivated.&#39;)" class="min-h-[40px] rounded-md border border-border text-on-error-soft bg-error-soft font-label text-label-sm">Suspend</button>
+                <button type="button" onclick="showBanner(&#39;error&#39;, &#39;Permission denied: Super-admin approval required to impersonate or view private logs.&#39;)" class="min-h-[40px] rounded-md border border-border text-text-primary font-label text-label-sm hover:bg-surface-muted">Send Reset Link</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" hidden class="fixed inset-0 z-50 bg-text-primary/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="bg-surface border border-border rounded-xl max-w-md w-full p-6 flex flex-col gap-4 shadow-lg">
+      <h3 id="confirmTitle" class="font-headline text-headline-sm text-text-primary">Confirm Action</h3>
+      <p id="confirmDesc" class="text-body-md text-text-secondary">Please provide a reason for the audit log.</p>
+      <div>
+        <label for="auditReason" class="block text-label-md font-label text-text-primary mb-1.5">Reason (Required)</label>
+        <input id="auditReason" type="text" placeholder="e.g. Support ticket #4182 verified" class="min-h-[40px] w-full rounded-md border-border px-3 text-body-md">
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById(&#39;confirmModal&#39;).hidden=true" class="min-h-[40px] px-4 rounded-md border border-border font-label text-label-md">Cancel</button>
+        <button type="button" onclick="confirmAction()" class="min-h-[40px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-dark">Confirm &amp; Log</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function selectUser(name, email, role, status, membership, joined) {
+      document.getElementById('drawerName').textContent = name;
+      document.getElementById('drawerEmail').textContent = email;
+      document.getElementById('drawerRole').textContent = role;
+      document.getElementById('drawerStatus').textContent = status;
+      document.getElementById('drawerMembership').textContent = membership;
+      document.getElementById('drawerJoined').textContent = joined;
+    }
+    function filterUsers() {
+      const role = document.getElementById('roleFilter').value;
+      const status = document.getElementById('statusFilter').value;
+      const rows = document.querySelectorAll('#userTableBody tr');
+      let visible = 0;
+      rows.forEach(r => {
+        const match = (role === 'all' || r.dataset.role === role) && (status === 'all' || r.dataset.status === status);
+        r.hidden = !match;
+        if (match) visible++;
+      });
+      document.getElementById('emptyUsersState').hidden = visible > 0;
+    }
+    function resetFilters() {
+      document.getElementById('roleFilter').value = 'all';
+      document.getElementById('statusFilter').value = 'all';
+      filterUsers();
+    }
+    function toggleAll(cb) {
+      document.querySelectorAll('.row-check').forEach(c => c.checked = cb.checked);
+      updateBulk();
+    }
+    function updateBulk() {
+      const count = document.querySelectorAll('.row-check:checked').length;
+      document.getElementById('bulkBar').hidden = count === 0;
+      document.getElementById('bulkCount').textContent = count + ' selected';
+    }
+    function openConfirm(title, desc) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      document.getElementById('confirmModal').hidden = false;
+    }
+    function confirmAction() {
+      document.getElementById('confirmModal').hidden = true;
+      showBanner('success', 'Action confirmed and recorded in the admin audit log.');
+    }
+    function showBanner(type, msg) {
+      const b = document.getElementById('feedbackBanner');
+      b.className = 'rounded-lg border border-border p-4 flex items-center justify-between gap-3 ' + (type === 'error' ? 'bg-error-soft text-on-error-soft' : 'bg-success-soft text-on-success-soft');
+      document.getElementById('feedbackText').textContent = msg;
+      b.hidden = false;
+    }
+  </script>
+
+
+</body></html>

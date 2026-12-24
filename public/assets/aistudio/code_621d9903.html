@@ -1,0 +1,388 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Diary &amp; Daily Nutrition — Health Diet Planner</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#176B4D',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#104B38',
+        'on-primary-dark': '#FFFFFF',
+        'primary-soft': '#E7F4ED',
+        'on-primary-soft': '#104B38',
+        'accent': '#C7E98B',
+        'on-accent': '#192820',
+        'background': '#F6F8F6',
+        'on-background': '#192820',
+        'surface': '#FFFFFF',
+        'on-surface': '#192820',
+        'surface-muted': '#EEF3EF',
+        'on-surface-muted': '#192820',
+        'text-primary': '#192820',
+        'text-secondary': '#58665E',
+        'border': '#E1E9E3',
+        'outline': '#58665E',
+        'success': '#23845B',
+        'on-success': '#FFFFFF',
+        'success-soft': '#E7F4ED',
+        'on-success-soft': '#104B38',
+        'warning': '#B7791F',
+        'on-warning': '#1F1F1F',
+        'warning-soft': '#FEF6E6',
+        'on-warning-soft': '#7C4D0B',
+        'error': '#B83E3E',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FDECEC',
+        'on-error-soft': '#8B2626',
+        'info': '#3C78A8',
+        'on-info': '#FFFFFF',
+        'info-soft': '#EBF3FA',
+        'on-info-soft': '#1E4C72',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-[248px] shrink-0 bg-surface border-r border-border flex flex-col justify-between p-4">
+      <div class="flex flex-col gap-6">
+        <a href="/" class="flex items-center gap-2.5 px-2 pt-1">
+          <span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">eco</span>
+          </span>
+          <span class="font-headline text-headline-sm text-text-primary">Health Diet Planner</span>
+        </a>
+        <nav aria-label="App navigation" class="flex flex-col gap-1">
+          <a href="/app" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="/app/diet-plans/:planId" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+            <span>Diet Plans</span>
+          </a>
+          <a href="/app/meal-planner" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span>Meal Planner</span>
+          </a>
+          <a href="/recipes" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>
+            <span>Recipes</span>
+          </a>
+          <a href="/app/foods" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">nutrition</span>
+            <span>Food Database</span>
+          </a>
+          <a href="/app/diary" class="min-h-[44px] px-3 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">book</span>
+            <span>Food Diary</span>
+          </a>
+          <a href="/app/progress" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">insights</span>
+            <span>Progress</span>
+          </a>
+          <a href="/app/hydration" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">water_drop</span>
+            <span>Hydration</span>
+          </a>
+          <a href="/app/grocery-list" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_basket</span>
+            <span>Grocery List</span>
+          </a>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-border flex flex-col gap-1">
+        <a href="/app/settings" class="min-h-[40px] px-3 rounded-md text-text-secondary hover:bg-surface-muted font-label text-label-md flex items-center gap-3">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-border px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <h1 class="font-headline text-headline-sm text-text-primary">Food Diary</h1>
+          <div class="flex items-center gap-1.5 bg-surface-muted rounded-md p-1">
+            <button type="button" aria-label="Previous day" class="w-8 h-8 rounded hover:bg-surface inline-flex items-center justify-center text-text-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+            </button>
+            <button type="button" class="px-3 h-8 rounded bg-surface text-label-md font-label text-text-primary tabular-nums inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_today</span>
+              <span>Today · Wed, Dec 23</span>
+            </button>
+            <button type="button" aria-label="Next day" class="w-8 h-8 rounded hover:bg-surface inline-flex items-center justify-center text-text-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" class="min-h-[40px] px-3.5 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
+            <span>Switch to Variety View</span>
+          </button>
+          <div class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md flex items-center justify-center">AO</div>
+        </div>
+      </header>
+
+      <main class="max-w-[1440px] w-full mx-auto px-8 py-8 flex flex-col gap-6">
+        <!-- Daily Overview Strip -->
+        <section class="grid grid-cols-4 gap-4">
+          <div class="bg-surface border border-border rounded-xl p-5 flex flex-col gap-1">
+            <span class="text-label-sm text-text-secondary">Logged Meals</span>
+            <span class="font-headline text-headline-md text-text-primary tabular-nums">3 of 4 slots</span>
+            <span class="text-label-sm text-primary">Regular meal rhythm</span>
+          </div>
+          <div class="bg-surface border border-border rounded-xl p-5 flex flex-col gap-1">
+            <span class="text-label-sm text-text-secondary">Est. Energy</span>
+            <span class="font-headline text-headline-md text-text-primary tabular-nums">1,420 kcal</span>
+            <span class="text-label-sm text-text-secondary tabular-nums">~530 kcal below 1,950 reference</span>
+          </div>
+          <div class="bg-surface border border-border rounded-xl p-5 flex flex-col gap-1">
+            <span class="text-label-sm text-text-secondary">Macros (Est.)</span>
+            <span class="font-headline text-headline-md text-text-primary tabular-nums">78g P · 154g C · 48g F</span>
+            <span class="text-label-sm text-text-secondary">Fiber: 26 g logged</span>
+          </div>
+          <div class="bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-1">
+            <span class="text-label-sm text-text-secondary">Hydration</span>
+            <span class="font-headline text-headline-md text-text-primary tabular-nums">1,500 ml</span>
+            <a href="/app/hydration" class="text-label-sm font-label text-primary hover:underline">Open Hydration Log →</a>
+          </div>
+        </section>
+
+        <!-- Quick Add Action Bar -->
+        <section class="bg-surface border border-border rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+          <span class="font-headline text-headline-sm text-text-primary">Add to today&#39;s diary</span>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="/app/foods" class="min-h-[40px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-dark inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+              <span>Search Food</span>
+            </a>
+            <a href="/app/food-scanner" class="min-h-[40px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+              <span>Scan Photo / Barcode</span>
+            </a>
+            <a href="/recipes" class="min-h-[40px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restaurant_menu</span>
+              <span>Choose Recipe</span>
+            </a>
+            <button type="button" class="min-h-[40px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+              <span>Quick Add (User-entered)</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Timeline + Breakdown -->
+        <div class="grid grid-cols-12 gap-6 items-start">
+          <!-- Meal Timeline -->
+          <div class="col-span-8 flex flex-col gap-4">
+            <!-- Breakfast -->
+            <section class="bg-surface border border-border rounded-xl p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between border-b border-border pb-3">
+                <div class="flex items-center gap-2.5">
+                  <h2 class="font-headline text-headline-sm text-text-primary">Breakfast</h2>
+                  <span class="text-label-sm text-text-secondary tabular-nums">08:15 · 410 kcal</span>
+                </div>
+                <button type="button" class="text-label-md font-label text-primary hover:underline">+ Add item</button>
+              </div>
+              <div class="flex items-center justify-between gap-4 py-1">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-body-lg font-medium text-text-primary">Warm Berry &amp; Seed Oats</span>
+                    <span class="px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft text-label-sm font-label">Catalog</span>
+                  </div>
+                  <p class="text-label-md text-text-secondary tabular-nums">1 bowl (310 g) · P: 14 g · C: 58 g · F: 11 g</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" aria-label="Edit serving" class="w-9 h-9 rounded-md border border-border text-text-secondary hover:text-text-primary inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                  </button>
+                  <button type="button" aria-label="Delete entry" class="w-9 h-9 rounded-md border border-border text-text-secondary hover:text-error inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Lunch -->
+            <section class="bg-surface border border-border rounded-xl p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between border-b border-border pb-3">
+                <div class="flex items-center gap-2.5">
+                  <h2 class="font-headline text-headline-sm text-text-primary">Lunch</h2>
+                  <span class="text-label-sm text-text-secondary tabular-nums">13:05 · ~480 kcal</span>
+                </div>
+                <button type="button" class="text-label-md font-label text-primary hover:underline">+ Add item</button>
+              </div>
+              <div class="flex items-center justify-between gap-4 py-1">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-body-lg font-medium text-text-primary">Chickpea Quinoa Bowl</span>
+                    <span class="px-2 py-0.5 rounded-full bg-info-soft text-on-info-soft text-label-sm font-label">Photo Estimate</span>
+                  </div>
+                  <p class="text-label-md text-text-secondary tabular-nums">1 serving · P: 16 g · C: 58 g · F: 18 g</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" aria-label="Edit serving" class="w-9 h-9 rounded-md border border-border text-text-secondary hover:text-text-primary inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                  </button>
+                  <button type="button" aria-label="Delete entry" class="w-9 h-9 rounded-md border border-border text-text-secondary hover:text-error inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Dinner -->
+            <section class="bg-surface border border-border rounded-xl p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between border-b border-border pb-3">
+                <div class="flex items-center gap-2.5">
+                  <h2 class="font-headline text-headline-sm text-text-primary">Dinner</h2>
+                  <span class="text-label-sm text-text-secondary tabular-nums">19:00 · 530 kcal</span>
+                </div>
+                <button type="button" class="text-label-md font-label text-primary hover:underline">+ Add item</button>
+              </div>
+              <div class="flex items-center justify-between gap-4 py-1">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-body-lg font-medium text-text-primary">Herb Salmon &amp; Steamed Broccolini</span>
+                    <span class="px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft text-label-sm font-label">Recipe</span>
+                  </div>
+                  <p class="text-label-md text-text-secondary tabular-nums">1 serving · P: 48 g · C: 38 g · F: 19 g</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" aria-label="Edit serving" class="w-9 h-9 rounded-md border border-border text-text-secondary hover:text-text-primary inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                  </button>
+                  <button type="button" aria-label="Delete entry" class="w-9 h-9 rounded-md border border-border text-text-secondary hover:text-error inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Snacks -->
+            <section class="bg-surface border border-border rounded-xl p-5 flex items-center justify-between">
+              <div>
+                <h2 class="font-headline text-headline-sm text-text-primary">Snacks</h2>
+                <p class="text-label-md text-text-secondary">Nothing logged yet for snacks</p>
+              </div>
+              <button type="button" class="min-h-[40px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted">+ Log Snack</button>
+            </section>
+          </div>
+
+          <!-- Daily Nutrition Breakdown -->
+          <aside class="col-span-4 bg-surface border border-border rounded-xl p-6 flex flex-col gap-5">
+            <h2 class="font-headline text-headline-sm text-text-primary">Daily Nutrition Breakdown</h2>
+            <div class="flex flex-col gap-3">
+              <div>
+                <div class="flex justify-between text-label-md mb-1">
+                  <span class="text-text-primary">Protein</span>
+                  <span class="text-text-secondary tabular-nums">78 g / 110 g ref</span>
+                </div>
+                <div class="h-2 rounded-full bg-surface-muted overflow-hidden"><div class="h-full bg-primary w-[71%]"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-label-md mb-1">
+                  <span class="text-text-primary">Carbohydrates</span>
+                  <span class="text-text-secondary tabular-nums">154 g / 220 g ref</span>
+                </div>
+                <div class="h-2 rounded-full bg-surface-muted overflow-hidden"><div class="h-full bg-primary w-[70%]"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-label-md mb-1">
+                  <span class="text-text-primary">Fats</span>
+                  <span class="text-text-secondary tabular-nums">48 g / 65 g ref</span>
+                </div>
+                <div class="h-2 rounded-full bg-surface-muted overflow-hidden"><div class="h-full bg-primary w-[74%]"></div></div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-border flex flex-col gap-2">
+              <h3 class="font-label text-label-md text-text-primary">Micronutrients (where reported)</h3>
+              <div class="flex justify-between text-label-md text-text-secondary">
+                <span>Dietary Fiber</span>
+                <span class="tabular-nums text-text-primary">26 g</span>
+              </div>
+              <div class="flex justify-between text-label-md text-text-secondary">
+                <span>Calcium</span>
+                <span class="tabular-nums text-text-primary">420 mg</span>
+              </div>
+              <div class="flex justify-between text-label-md text-text-secondary">
+                <span>Sodium</span>
+                <span class="tabular-nums text-text-primary">1,180 mg</span>
+              </div>
+              <p class="text-label-sm text-text-secondary pt-1">Note: Photo estimates exclude trace micronutrients.</p>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

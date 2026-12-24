@@ -1,0 +1,364 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Database &amp; Search — Health Diet Planner</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#176B4D',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#104B38',
+        'on-primary-dark': '#FFFFFF',
+        'primary-soft': '#E7F4ED',
+        'on-primary-soft': '#104B38',
+        'accent': '#C7E98B',
+        'on-accent': '#192820',
+        'background': '#F6F8F6',
+        'on-background': '#192820',
+        'surface': '#FFFFFF',
+        'on-surface': '#192820',
+        'surface-muted': '#EEF3EF',
+        'on-surface-muted': '#192820',
+        'text-primary': '#192820',
+        'text-secondary': '#58665E',
+        'border': '#E1E9E3',
+        'outline': '#58665E',
+        'success': '#23845B',
+        'on-success': '#FFFFFF',
+        'success-soft': '#E7F4ED',
+        'on-success-soft': '#104B38',
+        'warning': '#B7791F',
+        'on-warning': '#1F1F1F',
+        'warning-soft': '#FEF6E6',
+        'on-warning-soft': '#7C4D0B',
+        'error': '#B83E3E',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FDECEC',
+        'on-error-soft': '#8B2626',
+        'info': '#3C78A8',
+        'on-info': '#FFFFFF',
+        'info-soft': '#EBF3FA',
+        'on-info-soft': '#1E4C72',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-[248px] shrink-0 bg-surface border-r border-border flex flex-col justify-between p-4">
+      <div class="flex flex-col gap-6">
+        <a href="/" class="flex items-center gap-2.5 px-2 pt-1">
+          <span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">eco</span>
+          </span>
+          <span class="font-headline text-headline-sm text-text-primary">Health Diet Planner</span>
+        </a>
+        <nav aria-label="App navigation" class="flex flex-col gap-1">
+          <a href="/app" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="/app/diet-plans/:planId" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+            <span>Diet Plans</span>
+          </a>
+          <a href="/app/meal-planner" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span>Meal Planner</span>
+          </a>
+          <a href="/recipes" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>
+            <span>Recipes</span>
+          </a>
+          <a href="/app/foods" class="min-h-[44px] px-3 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">nutrition</span>
+            <span>Food Database</span>
+          </a>
+          <a href="/app/diary" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">book</span>
+            <span>Food Diary</span>
+          </a>
+          <a href="/app/progress" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">insights</span>
+            <span>Progress</span>
+          </a>
+          <a href="/app/hydration" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">water_drop</span>
+            <span>Hydration</span>
+          </a>
+          <a href="/app/grocery-list" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_basket</span>
+            <span>Grocery List</span>
+          </a>
+          <a href="/app/assistant" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat_bubble_outline</span>
+            <span>AI Assistant</span>
+          </a>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-border flex flex-col gap-1">
+        <a href="/app/settings" class="min-h-[40px] px-3 rounded-md text-text-secondary hover:bg-surface-muted font-label text-label-md flex items-center gap-3">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-border px-8 h-16 flex items-center justify-between gap-4">
+        <h1 class="font-headline text-headline-sm text-text-primary">Food Database &amp; Search</h1>
+        <div class="flex items-center gap-3">
+          <a href="/app/food-scanner" class="min-h-[40px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span>
+            <span>Barcode &amp; Photo Scan</span>
+          </a>
+          <div class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md flex items-center justify-center">AO</div>
+        </div>
+      </header>
+
+      <main class="max-w-[1440px] w-full mx-auto px-8 py-8 flex flex-col gap-6">
+        <!-- Search & Quick Categories -->
+        <section class="bg-surface border border-border rounded-xl p-6 flex flex-col gap-5">
+          <div class="flex items-center gap-3">
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined text-[20px] text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input type="search" value="Greek yogurt" aria-label="Search foods" placeholder="Search whole foods, packaged brands, or prepared dishes..." class="min-h-[48px] w-full pl-11 pr-4 rounded-md border-border bg-surface text-body-lg text-text-primary focus:border-primary focus:ring-primary">
+            </div>
+            <a href="/app/food-scanner" class="min-h-[48px] px-5 rounded-md bg-surface-muted text-text-primary font-label text-label-md hover:bg-border inline-flex items-center gap-2 shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">barcode_scanner</span>
+              <span>Scan Barcode</span>
+            </a>
+          </div>
+
+          <!-- Category Tiles -->
+          <div class="grid grid-cols-7 gap-2.5">
+            <button type="button" class="p-3 rounded-lg bg-surface-muted hover:bg-primary-soft text-text-primary font-label text-label-sm flex flex-col items-center gap-1.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">nutrition</span>
+              <span>Fruits</span>
+            </button>
+            <button type="button" class="p-3 rounded-lg bg-surface-muted hover:bg-primary-soft text-text-primary font-label text-label-sm flex flex-col items-center gap-1.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">eco</span>
+              <span>Vegetables</span>
+            </button>
+            <button type="button" class="p-3 rounded-lg bg-surface-muted hover:bg-primary-soft text-text-primary font-label text-label-sm flex flex-col items-center gap-1.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">grain</span>
+              <span>Grains</span>
+            </button>
+            <button type="button" class="p-3 rounded-lg bg-surface-muted hover:bg-primary-soft text-text-primary font-label text-label-sm flex flex-col items-center gap-1.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">set_meal</span>
+              <span>Proteins</span>
+            </button>
+            <button type="button" class="p-3 rounded-lg bg-primary-soft text-on-primary-soft font-label text-label-sm flex flex-col items-center gap-1.5">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">egg_alt</span>
+              <span>Dairy &amp; Alt</span>
+            </button>
+            <button type="button" class="p-3 rounded-lg bg-surface-muted hover:bg-primary-soft text-text-primary font-label text-label-sm flex flex-col items-center gap-1.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">inventory_2</span>
+              <span>Packaged</span>
+            </button>
+            <button type="button" class="p-3 rounded-lg bg-surface-muted hover:bg-primary-soft text-text-primary font-label text-label-sm flex flex-col items-center gap-1.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">ramen_dining</span>
+              <span>Prepared</span>
+            </button>
+          </div>
+
+          <!-- Filter Row -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <select aria-label="Filter by region" class="min-h-[40px] rounded-md border-border bg-surface text-label-md text-text-primary">
+              <option>Region: Global / Neutral</option>
+              <option>North America</option>
+              <option>Europe</option>
+            </select>
+            <select aria-label="Filter by source" class="min-h-[40px] rounded-md border-border bg-surface text-label-md text-text-primary">
+              <option>All sources</option>
+              <option>Verified catalog only</option>
+              <option>Branded packaged</option>
+            </select>
+            <select aria-label="Filter by completeness" class="min-h-[40px] rounded-md border-border bg-surface text-label-md text-text-primary">
+              <option>Data completeness: Any</option>
+              <option>Full macro &amp; micro</option>
+            </select>
+            <span class="ml-auto text-label-sm text-text-secondary">4 matches for &#34;Greek yogurt&#34;</span>
+          </div>
+        </section>
+
+        <!-- Split Results + Food Detail Drawer -->
+        <div class="grid grid-cols-12 gap-6 items-start">
+          <!-- Search Results -->
+          <section class="col-span-7 flex flex-col gap-3">
+            <article class="bg-surface border-2 border-primary rounded-xl p-5 flex items-center justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-headline text-headline-sm text-text-primary">Plain Greek Yogurt, 2% Milkfat</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft text-label-sm font-label">Verified Catalog</span>
+                </div>
+                <p class="text-body-md text-text-secondary tabular-nums">170 g (1 container) · 120 kcal · P: 17 g · C: 6 g · F: 3 g</p>
+              </div>
+              <button type="button" class="min-h-[40px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md shrink-0">Selected</button>
+            </article>
+
+            <article class="bg-surface border border-border rounded-xl p-5 flex items-center justify-between gap-4 hover:border-primary">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-headline text-headline-sm text-text-primary">Greek-Style Almond Yogurt, Unsweetened</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-info-soft text-on-info-soft text-label-sm font-label">Branded Label</span>
+                </div>
+                <p class="text-body-md text-text-secondary tabular-nums">Valley Harvest · 150 g · 130 kcal · P: 6 g · C: 7 g · F: 9 g</p>
+              </div>
+              <button type="button" class="min-h-[40px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted shrink-0">Inspect</button>
+            </article>
+
+            <article class="bg-surface border border-border rounded-xl p-5 flex items-center justify-between gap-4 hover:border-primary">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-headline text-headline-sm text-text-primary">Nonfat Plain Greek Yogurt</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft text-label-sm font-label">Verified Catalog</span>
+                </div>
+                <p class="text-body-md text-text-secondary tabular-nums">100 g · 59 kcal · P: 10 g · C: 4 g · F: 0 g</p>
+              </div>
+              <button type="button" class="min-h-[40px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted shrink-0">Inspect</button>
+            </article>
+
+            <article class="bg-surface border border-border rounded-xl p-5 flex items-center justify-between gap-4 hover:border-primary">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-headline text-headline-sm text-text-primary">Homemade Strained Yogurt (Labneh-style)</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft text-label-sm font-label">Community Estimate</span>
+                </div>
+                <p class="text-body-md text-text-secondary tabular-nums">100 g · ~140 kcal · P: 9 g · C: 5 g · F: 9 g (Micronutrients incomplete)</p>
+              </div>
+              <button type="button" class="min-h-[40px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted shrink-0">Inspect</button>
+            </article>
+          </section>
+
+          <!-- Food Detail Side Panel -->
+          <aside class="col-span-5 bg-surface border border-border rounded-xl p-6 flex flex-col gap-5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft text-label-sm font-label">Verified Reference Catalog</span>
+                <h2 class="font-headline text-headline-md text-text-primary mt-2">Plain Greek Yogurt, 2% Milkfat</h2>
+                <p class="text-label-md text-text-secondary mt-0.5">Unbranded whole food · Values rounded per source</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="flex flex-col gap-1">
+                <label for="serving-qty" class="text-label-sm font-label text-text-primary">Amount</label>
+                <input id="serving-qty" type="number" value="1" min="0.25" step="0.25" class="min-h-[44px] rounded-md border-border bg-surface text-body-md tabular-nums">
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="serving-unit" class="text-label-sm font-label text-text-primary">Unit</label>
+                <select id="serving-unit" class="min-h-[44px] rounded-md border-border bg-surface text-body-md">
+                  <option selected>170 g (1 container)</option>
+                  <option>100 g</option>
+                  <option>1 cup (245 g)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bg-surface-muted rounded-lg p-4 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between text-body-md font-label text-text-primary border-b border-border pb-2">
+                <span>Energy</span>
+                <span class="tabular-nums">120 kcal (502 kJ)</span>
+              </div>
+              <div class="flex items-center justify-between text-body-md text-text-primary">
+                <span>Protein</span>
+                <span class="tabular-nums">17 g</span>
+              </div>
+              <div class="flex items-center justify-between text-body-md text-text-primary">
+                <span>Carbohydrates</span>
+                <span class="tabular-nums">6 g</span>
+              </div>
+              <div class="flex items-center justify-between text-body-md text-text-primary">
+                <span>Total Fat</span>
+                <span class="tabular-nums">3 g</span>
+              </div>
+              <div class="flex items-center justify-between text-label-md text-text-secondary pt-1 border-t border-border">
+                <span>Calcium</span>
+                <span class="tabular-nums">190 mg</span>
+              </div>
+              <div class="flex items-center justify-between text-label-md text-text-secondary">
+                <span>Vitamin D</span>
+                <span>Not reported in source</span>
+              </div>
+            </div>
+
+            <div class="text-label-md text-text-secondary bg-warning-soft/60 rounded-lg p-3">
+              <strong class="text-on-warning-soft">Allergen note:</strong> Contains milk. Verify packaged product labels if you have severe dairy sensitivities.
+            </div>
+
+            <a href="/app/diary" class="min-h-[44px] w-full rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark inline-flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle_outline</span>
+              <span>Add to Food Diary</span>
+            </a>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

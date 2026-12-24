@@ -1,0 +1,489 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Diet Planner — A healthier routine, planned around you</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#176B4D',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#104B38',
+        'on-primary-dark': '#FFFFFF',
+        'primary-soft': '#E7F4ED',
+        'on-primary-soft': '#104B38',
+        'accent': '#C7E98B',
+        'on-accent': '#192820',
+        'background': '#F6F8F6',
+        'on-background': '#192820',
+        'surface': '#FFFFFF',
+        'on-surface': '#192820',
+        'surface-muted': '#EEF3EF',
+        'on-surface-muted': '#192820',
+        'text-primary': '#192820',
+        'text-secondary': '#58665E',
+        'border': '#E1E9E3',
+        'outline': '#58665E',
+        'success': '#23845B',
+        'on-success': '#FFFFFF',
+        'success-soft': '#E7F4ED',
+        'on-success-soft': '#104B38',
+        'warning': '#B7791F',
+        'on-warning': '#1F1F1F',
+        'warning-soft': '#FEF6E6',
+        'on-warning-soft': '#7C4D0B',
+        'error': '#B83E3E',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FDECEC',
+        'on-error-soft': '#8B2626',
+        'info': '#3C78A8',
+        'on-info': '#FFFFFF',
+        'info-soft': '#EBF3FA',
+        'on-info-soft': '#1E4C72',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-[1440px] mx-auto px-8 h-20 flex items-center justify-between gap-6">
+        <a href="#top" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <span class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">eco</span>
+          </span>
+          <span class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Health Diet Planner</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-8">
+          <a href="#how-it-works" class="font-label text-label-lg text-text-secondary hover:text-text-primary transition-colors duration-state-change" data-design-text-token="label-lg">How It Works</a>
+          <a href="#recipes" class="font-label text-label-lg text-text-secondary hover:text-text-primary transition-colors duration-state-change" data-design-text-token="label-lg">Recipes</a>
+          <a href="#features" class="font-label text-label-lg text-text-secondary hover:text-text-primary transition-colors duration-state-change" data-design-text-token="label-lg">Features</a>
+          <a href="#nutritionists" class="font-label text-label-lg text-text-secondary hover:text-text-primary transition-colors duration-state-change" data-design-text-token="label-lg">Nutritionists</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="/auth" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md text-primary font-label text-label-lg hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Log In</span>
+          </a>
+          <a href="/auth" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Get Started</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Hero Section -->
+      <section class="max-w-[1440px] mx-auto px-8 py-section grid grid-cols-12 gap-10 items-center">
+        <div class="col-span-5 flex flex-col gap-6">
+          <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-primary-soft text-on-primary-soft">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">AI-assisted meal planning &amp; everyday nutrition</span>
+          </div>
+          <h1 class="font-headline text-display-lg text-text-primary text-balance" data-design-text-token="display-lg">
+            A healthier routine, planned around you.
+          </h1>
+          <p class="text-body-lg text-text-secondary max-w-prose text-pretty" data-design-text-token="body-lg">
+            Build flexible weekly meal plans, explore global recipes, log daily foods, and organize grocery lists around your tastes, schedule, and dietary needs—with clear estimates and zero judgment.
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="/auth" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Create Free Account</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a href="#how-it-works" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-md bg-surface text-text-primary border border-border font-label text-label-lg hover:bg-surface-muted transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">See How It Works</span>
+            </a>
+          </div>
+          <p class="text-label-sm text-text-secondary" data-design-text-token="label-sm">
+            General wellness support only. Nutrition figures are estimates and not medical diagnosis or treatment.
+          </p>
+        </div>
+
+        <div class="col-span-7">
+          <div class="relative bg-surface border border-border rounded-xl p-4 shadow-sm">
+            <img src="images/image_1.png" alt="Colorful balanced meals including a Mediterranean grain bowl and herb-roasted salmon" class="w-full h-[380px] object-cover rounded-lg">
+            <!-- Embedded Mini Dashboard Preview -->
+            <div class="mt-4 grid grid-cols-3 gap-4">
+              <div class="bg-surface-muted rounded-md p-4">
+                <span class="text-label-sm text-text-secondary block" data-design-text-token="label-sm">Today&#39;s plan</span>
+                <span class="font-headline text-headline-sm text-text-primary tabular-nums" data-design-text-token="headline-sm">3 meals · 1 snack</span>
+              </div>
+              <div class="bg-surface-muted rounded-md p-4">
+                <span class="text-label-sm text-text-secondary block" data-design-text-token="label-sm">Estimated energy</span>
+                <span class="font-headline text-headline-sm text-text-primary tabular-nums" data-design-text-token="headline-sm">1,950 kcal</span>
+              </div>
+              <div class="bg-primary-soft rounded-md p-4">
+                <span class="text-label-sm text-on-primary-soft block" data-design-text-token="label-sm">Dietary filter</span>
+                <span class="font-headline text-headline-sm text-on-primary-soft" data-design-text-token="headline-sm">Nut-free · 25m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trust / Value Strip -->
+      <section class="bg-surface border-y border-border">
+        <div class="max-w-[1440px] mx-auto px-8 py-8 grid grid-cols-4 gap-6">
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            </span>
+            <div>
+              <h2 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Personal meal plans</h2>
+              <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Tailored to your cooking time, budget, and cuisine tastes.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>
+            </span>
+            <div>
+              <h2 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Flexible recipes</h2>
+              <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Swap meals, scale servings, and filter allergens anytime.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">insights</span>
+            </span>
+            <div>
+              <h2 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Progress insights</h2>
+              <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Track consistency and habits with optional calorie visibility.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+            </span>
+            <div>
+              <h2 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Privacy-conscious</h2>
+              <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Control AI personalization and export your data anytime.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Section -->
+      <section id="features" class="max-w-[1440px] mx-auto px-8 py-section flex flex-col gap-10">
+        <div class="max-w-2xl">
+          <h2 class="font-headline text-headline-lg text-text-primary mb-3" data-design-text-token="headline-lg">Everything you need for everyday nutrition</h2>
+          <p class="text-body-lg text-text-secondary" data-design-text-token="body-lg">Practical tools that work together—from discovering a dinner idea to checking off your grocery aisle.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-6 items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-lg p-6 flex flex-col gap-3 h-full">
+            <span class="w-11 h-11 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_awesome</span>
+            </span>
+            <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">AI-assisted meal planning</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Generate 7, 14, or 30-day plans with clear explanations for why each meal fits your goals.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-lg p-6 flex flex-col gap-3 h-full">
+            <span class="w-11 h-11 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">public</span>
+            </span>
+            <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Global recipe discovery</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Browse Mediterranean, South Asian, East Asian, and plant-forward dishes with metric or imperial units.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-lg p-6 flex flex-col gap-3 h-full">
+            <span class="w-11 h-11 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">book</span>
+            </span>
+            <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Food diary &amp; photo estimates</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Log meals manually, search verified food records, or review AI photo estimates before saving.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-lg p-6 flex flex-col gap-3 h-full">
+            <span class="w-11 h-11 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shopping_basket</span>
+            </span>
+            <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Smart grocery list</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Turn planned meals into an aisle-grouped shopping list and track pantry staples you already have.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-lg p-6 flex flex-col gap-3 h-full">
+            <span class="w-11 h-11 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chat_bubble_outline</span>
+            </span>
+            <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">AI nutrition assistant</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Ask everyday questions about labels, substitutions, and meal prep with transparent safety guidance.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-lg p-6 flex flex-col gap-3 h-full">
+            <span class="w-11 h-11 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">water_drop</span>
+            </span>
+            <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Hydration &amp; gentle habits</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Track water in ml, L, or fl oz and build consistent daily routines at your own pace.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section id="how-it-works" class="bg-surface-muted border-y border-border">
+        <div class="max-w-[1440px] mx-auto px-8 py-section flex flex-col gap-10">
+          <div class="max-w-2xl">
+            <h2 class="font-headline text-headline-lg text-text-primary mb-2" data-design-text-token="headline-lg">How it works</h2>
+            <p class="text-body-lg text-text-secondary" data-design-text-token="body-lg">Three straightforward steps from setup to your first week of meals.</p>
+          </div>
+          <div class="grid grid-cols-3 gap-6">
+            <div class="bg-surface border border-border rounded-lg p-6 flex flex-col gap-3">
+              <span class="font-label text-label-md text-primary bg-primary-soft self-start px-3 py-1 rounded-full" data-design-text-token="label-md">Step 1</span>
+              <h3 class="font-headline text-headline-md text-text-primary" data-design-text-token="headline-md">Set preferences</h3>
+              <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Share your dietary pattern, allergies, cooking time, and preferred units (metric or imperial, kcal or kJ).</p>
+            </div>
+            <div class="bg-surface border border-border rounded-lg p-6 flex flex-col gap-3">
+              <span class="font-label text-label-md text-primary bg-primary-soft self-start px-3 py-1 rounded-full" data-design-text-token="label-md">Step 2</span>
+              <h3 class="font-headline text-headline-md text-text-primary" data-design-text-token="headline-md">Explore your plan</h3>
+              <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Review your personalized plan, swap any meal you dislike, and generate a categorized grocery list.</p>
+            </div>
+            <div class="bg-surface border border-border rounded-lg p-6 flex flex-col gap-3">
+              <span class="font-label text-label-md text-primary bg-primary-soft self-start px-3 py-1 rounded-full" data-design-text-token="label-md">Step 3</span>
+              <h3 class="font-headline text-headline-md text-text-primary" data-design-text-token="headline-md">Track and adjust</h3>
+              <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Log meals and hydration in seconds, spot patterns over time, and adjust your routine whenever life changes.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recipe Inspiration Grid -->
+      <section id="recipes" class="max-w-[1440px] mx-auto px-8 py-section flex flex-col gap-8">
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <h2 class="font-headline text-headline-lg text-text-primary mb-2" data-design-text-token="headline-lg">Global recipe inspiration</h2>
+            <p class="text-body-lg text-text-secondary" data-design-text-token="body-lg">Balanced dishes across cuisines—always with transparent nutrition estimates and allergen notes.</p>
+          </div>
+          <a href="/auth" class="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1" data-design-text-token="label-lg">
+            <span>Explore all recipes</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-4 gap-6 items-stretch">
+          <a href="/recipes/:recipeId" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-border rounded-lg overflow-hidden flex flex-col hover:border-primary transition-colors duration-state-change">
+            <img src="images/image_2.png" alt="Warm Berry Almond Oatmeal" class="w-full h-44 object-cover">
+            <div class="p-5 flex flex-col gap-2 flex-1">
+              <span class="text-label-sm text-primary font-label" data-design-text-token="label-sm">Breakfast · 10 min</span>
+              <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Warm Berry &amp; Almond Oats</h3>
+              <p class="text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">Est. 360 kcal · Vegetarian</p>
+            </div>
+          </a>
+
+          <a href="/recipes/:recipeId" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-border rounded-lg overflow-hidden flex flex-col hover:border-primary transition-colors duration-state-change">
+            <img src="images/image_3.png" alt="Mediterranean Chickpea Quinoa Bowl" class="w-full h-44 object-cover">
+            <div class="p-5 flex flex-col gap-2 flex-1">
+              <span class="text-label-sm text-primary font-label" data-design-text-token="label-sm">Mediterranean · 20 min</span>
+              <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Chickpea Quinoa Bowl</h3>
+              <p class="text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">Est. 480 kcal · High Fiber</p>
+            </div>
+          </a>
+
+          <a href="/recipes/:recipeId" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-border rounded-lg overflow-hidden flex flex-col hover:border-primary transition-colors duration-state-change">
+            <img src="images/image_4.png" alt="Herb Salmon with Broccolini and Sweet Potato" class="w-full h-44 object-cover">
+            <div class="p-5 flex flex-col gap-2 flex-1">
+              <span class="text-label-sm text-primary font-label" data-design-text-token="label-sm">Nordic · 25 min</span>
+              <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Herb Salmon &amp; Broccolini</h3>
+              <p class="text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">Est. 540 kcal · Pescatarian</p>
+            </div>
+          </a>
+
+          <a href="/recipes/:recipeId" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-border rounded-lg overflow-hidden flex flex-col hover:border-primary transition-colors duration-state-change">
+            <img src="images/image_5.png" alt="Spiced Red Lentil and Spinach Soup" class="w-full h-44 object-cover">
+            <div class="p-5 flex flex-col gap-2 flex-1">
+              <span class="text-label-sm text-primary font-label" data-design-text-token="label-sm">Middle Eastern · 30 min</span>
+              <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Spiced Red Lentil Soup</h3>
+              <p class="text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">Est. 390 kcal · Vegan</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Free vs Premium + Nutritionists Teaser -->
+      <section id="nutritionists" class="max-w-[1440px] mx-auto px-8 pb-section grid grid-cols-12 gap-6 items-stretch">
+        <div class="col-span-7 bg-surface border border-border rounded-xl p-8 flex flex-col justify-between gap-6">
+          <div>
+            <h2 class="font-headline text-headline-lg text-text-primary mb-2" data-design-text-token="headline-lg">Start free, upgrade if you want more</h2>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Core meal logging, recipe browsing, and starter planning are free. Premium expands AI customization and multi-week planning.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-surface-muted rounded-lg p-5 flex flex-col gap-2">
+              <h3 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Free</h3>
+              <ul class="text-body-md text-text-secondary flex flex-col gap-1.5">
+                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check</span><span>Daily food &amp; hydration diary</span></li>
+                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check</span><span>Global recipe library</span></li>
+                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check</span><span>Starter 7-day plan</span></li>
+              </ul>
+            </div>
+            <div class="bg-primary-soft rounded-lg p-5 flex flex-col gap-2">
+              <h3 class="font-headline text-headline-sm text-on-primary-soft" data-design-text-token="headline-sm">Premium</h3>
+              <ul class="text-body-md text-on-primary-soft flex flex-col gap-1.5">
+                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span><span>Extended 14 &amp; 30-day AI plans</span></li>
+                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span><span>AI Recipe Creator &amp; photo estimates</span></li>
+                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span><span>Detailed trend insights</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-span-5 bg-primary text-on-primary rounded-xl p-8 flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-3">
+            <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-primary-dark text-on-primary-dark text-label-md font-label" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
+              <span>Human expertise</span>
+            </span>
+            <h2 class="font-headline text-headline-lg" data-design-text-token="headline-lg">Want a verified nutritionist?</h2>
+            <p class="text-body-md text-on-primary/90" data-design-text-token="body-md">
+              Browse qualified nutrition professionals by language, time zone, and specialty—and request a consultation whenever you need tailored human support.
+            </p>
+          </div>
+          <a href="#nutritionists" class="inline-flex items-center justify-center gap-2 self-start min-h-[44px] px-5 py-2.5 rounded-md bg-surface text-text-primary font-label text-label-lg hover:bg-surface-muted transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Explore Nutritionists</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- FAQ Accordion -->
+      <section class="max-w-[1440px] mx-auto px-8 pb-section">
+        <div class="max-w-3xl mx-auto flex flex-col gap-6">
+          <h2 class="font-headline text-headline-lg text-text-primary text-center" data-design-text-token="headline-lg">Frequently asked questions</h2>
+          <div class="flex flex-col gap-3" id="faq-list">
+            <div class="bg-surface border border-border rounded-lg overflow-hidden">
+              <button type="button" aria-expanded="true" class="faq-toggle w-full px-6 py-4 flex items-center justify-between gap-4 text-left min-h-[44px]">
+                <span class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Is Health Diet Planner a medical service?</span>
+                <span class="material-symbols-outlined text-[20px] text-text-secondary" aria-hidden="true">expand_less</span>
+              </button>
+              <div class="faq-panel px-6 pb-5 text-body-md text-text-secondary" data-design-text-token="body-md">
+                No. Health Diet Planner is a general nutrition and meal-planning support tool. Nutrition numbers and AI suggestions are estimates and do not replace advice from a physician or registered dietitian.
+              </div>
+            </div>
+            <div class="bg-surface border border-border rounded-lg overflow-hidden">
+              <button type="button" aria-expanded="false" class="faq-toggle w-full px-6 py-4 flex items-center justify-between gap-4 text-left min-h-[44px]">
+                <span class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Can I use metric or imperial units?</span>
+                <span class="material-symbols-outlined text-[20px] text-text-secondary" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="faq-panel px-6 pb-5 text-body-md text-text-secondary" hidden data-design-text-token="body-md">
+                Yes. You can choose kg/cm or lb/ft, ml or fl oz, and kcal or kJ during onboarding and update them anytime in Settings.
+              </div>
+            </div>
+            <div class="bg-surface border border-border rounded-lg overflow-hidden">
+              <button type="button" aria-expanded="false" class="faq-toggle w-full px-6 py-4 flex items-center justify-between gap-4 text-left min-h-[44px]">
+                <span class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Can I hide calorie numbers if I prefer habit tracking?</span>
+                <span class="material-symbols-outlined text-[20px] text-text-secondary" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="faq-panel px-6 pb-5 text-body-md text-text-secondary" hidden data-design-text-token="body-md">
+                Yes. You can switch to a habit- and portion-focused view in your plan builder or dashboard settings at any time.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface border-t border-border">
+      <div class="max-w-[1440px] mx-auto px-8 py-10 flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-6">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">eco</span>
+            </span>
+            <span class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Health Diet Planner</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-6 text-body-md text-text-secondary">
+            <a href="/#how-it-works" class="hover:text-text-primary">About</a>
+            <a href="/app/help" class="hover:text-text-primary">Contact</a>
+            <a href="/app/settings" class="hover:text-text-primary">Privacy</a>
+            <a href="/app/help" class="hover:text-text-primary">Terms</a>
+            <a href="/app/help" class="hover:text-text-primary">Safety Note</a>
+          </div>
+        </div>
+        <p class="text-label-sm text-text-secondary border-t border-border pt-6" data-design-text-token="label-sm">
+          Safety note: Health Diet Planner provides general wellness and meal-planning information. It does not diagnose, treat, or prevent any medical condition. Always verify ingredient labels for allergens and cross-contact.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.faq-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        const panel = btn.nextElementSibling;
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (panel) panel.hidden = expanded;
+        if (icon) icon.textContent = expanded ? 'expand_more' : 'expand_less';
+      });
+    });
+  </script>
+
+
+</body></html>

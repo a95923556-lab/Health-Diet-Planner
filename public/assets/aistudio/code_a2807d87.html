@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Profile &amp; Preferences — Health Diet Planner</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#176B4D',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#104B38',
+        'on-primary-dark': '#FFFFFF',
+        'primary-soft': '#E7F4ED',
+        'on-primary-soft': '#104B38',
+        'accent': '#C7E98B',
+        'on-accent': '#192820',
+        'background': '#F6F8F6',
+        'on-background': '#192820',
+        'surface': '#FFFFFF',
+        'on-surface': '#192820',
+        'surface-muted': '#EEF3EF',
+        'on-surface-muted': '#192820',
+        'text-primary': '#192820',
+        'text-secondary': '#58665E',
+        'border': '#E1E9E3',
+        'outline': '#58665E',
+        'success': '#23845B',
+        'on-success': '#FFFFFF',
+        'success-soft': '#E7F4ED',
+        'on-success-soft': '#104B38',
+        'warning': '#B7791F',
+        'on-warning': '#1F1F1F',
+        'warning-soft': '#FEF6E6',
+        'on-warning-soft': '#7C4D0B',
+        'error': '#B83E3E',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FDECEC',
+        'on-error-soft': '#8B2626',
+        'info': '#3C78A8',
+        'on-info': '#FFFFFF',
+        'info-soft': '#EBF3FA',
+        'on-info-soft': '#1E4C72',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Onboarding Header -->
+    <header class="bg-surface border-b border-border px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">eco</span>
+        </span>
+        <span class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Health Diet Planner</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-label-md text-text-secondary tabular-nums" data-design-text-token="label-md">Step <span id="step-num">1</span> of 8</span>
+        <a href="/app" class="font-label text-label-md text-primary hover:underline">Save &amp; finish later</a>
+      </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="bg-surface border-b border-border">
+      <div class="max-w-4xl mx-auto px-8 py-3">
+        <div class="w-full h-2 rounded-full bg-surface-muted overflow-hidden">
+          <div id="progress-fill" class="h-full bg-primary rounded-full transition-all duration-surface-enter" style="width: 12.5%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wizard Content -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-8 py-10">
+      <div class="bg-surface border border-border rounded-xl p-8 flex flex-col gap-6 shadow-sm">
+        <!-- Step 1: Basics -->
+        <section class="wizard-step flex flex-col gap-6" data-step="1">
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary mb-1" data-design-text-token="headline-lg">Tell us a little about yourself</h1>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">We use age and region to tailor general nutrition estimates and locale defaults. Optional fields can be skipped.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-5">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-text-primary">Date of birth</span>
+              <input type="date" value="1992-06-15" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-md bg-surface border border-border text-body-md">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-text-primary">Gender (optional)</span>
+              <select class="w-full min-h-[44px] px-3.5 py-2.5 rounded-md bg-surface border border-border text-body-md">
+                <option>Prefer not to say</option>
+                <option>Woman</option>
+                <option>Man</option>
+                <option>Non-binary</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-text-primary">Country / Region</span>
+              <select class="w-full min-h-[44px] px-3.5 py-2.5 rounded-md bg-surface border border-border text-body-md">
+                <option>United Kingdom</option>
+                <option>Canada</option>
+                <option>United States</option>
+                <option>United Arab Emirates</option>
+                <option>Australia</option>
+                <option>Other / International</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-text-primary">Preferred language</span>
+              <select id="pref-language" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-md bg-surface border border-border text-body-md">
+                <option value="en" selected>English (Default)</option>
+                <option value="ur">Urdu (اردو - RTL)</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- Step 2: Measurements -->
+        <section class="wizard-step flex flex-col gap-6" data-step="2" hidden>
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h1 class="font-headline text-headline-lg text-text-primary mb-1">Measurements</h1>
+              <p class="text-body-md text-text-secondary">Choose metric or imperial units. You can update these anytime.</p>
+            </div>
+            <div class="inline-flex p-1 rounded-md bg-surface-muted border border-border">
+              <button type="button" class="px-3 py-1.5 rounded-sm bg-surface text-text-primary font-label text-label-md shadow-sm">Metric (cm / kg)</button>
+              <button type="button" class="px-3 py-1.5 rounded-sm text-text-secondary font-label text-label-md">Imperial (ft / lb)</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-5">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-text-primary">Height (cm)</span>
+              <input type="number" value="172" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-md bg-surface border border-border text-body-md tabular-nums">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-text-primary">Current weight (kg)</span>
+              <input type="number" value="68" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-md bg-surface border border-border text-body-md tabular-nums">
+            </label>
+          </div>
+        </section>
+
+        <!-- Step 3: Activity & Routine -->
+        <section class="wizard-step flex flex-col gap-6" data-step="3" hidden>
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary mb-1">Activity &amp; daily routine</h1>
+            <p class="text-body-md text-text-secondary">Helps estimate daily energy needs without over- or under-estimating.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <label class="p-4 rounded-lg border border-primary bg-primary-soft flex items-start gap-3 cursor-pointer">
+              <input type="radio" name="activity" checked class="mt-1 text-primary focus:ring-primary">
+              <div>
+                <span class="font-headline text-headline-sm text-on-primary-soft block">Moderately active</span>
+                <span class="text-body-md text-on-primary-soft/80">Desk work plus regular walks or 3–4 workouts weekly</span>
+              </div>
+            </label>
+            <label class="p-4 rounded-lg border border-border bg-surface flex items-start gap-3 cursor-pointer">
+              <input type="radio" name="activity" class="mt-1 text-primary focus:ring-primary">
+              <div>
+                <span class="font-headline text-headline-sm text-text-primary block">Lightly active</span>
+                <span class="text-body-md text-text-secondary">Mostly seated with light daily movement</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- Step 4: Goals -->
+        <section class="wizard-step flex flex-col gap-6" data-step="4" hidden>
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary mb-1">What brings you here?</h1>
+            <p class="text-body-md text-text-secondary">Choose a sustainable focus. We never promote extreme restriction.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" class="p-4 rounded-lg border border-primary bg-primary-soft text-left">
+              <span class="font-headline text-headline-sm text-on-primary-soft block">General healthy eating</span>
+              <span class="text-body-md text-on-primary-soft/80">Balanced meals and food variety</span>
+            </button>
+            <button type="button" class="p-4 rounded-lg border border-border bg-surface text-left hover:border-primary">
+              <span class="font-headline text-headline-sm text-text-primary block">Build a consistent routine</span>
+              <span class="text-body-md text-text-secondary">Regular meals and simple prep</span>
+            </button>
+            <button type="button" class="p-4 rounded-lg border border-border bg-surface text-left hover:border-primary">
+              <span class="font-headline text-headline-sm text-text-primary block">Weight management</span>
+              <span class="text-body-md text-text-secondary">Steady, sustainable habits</span>
+            </button>
+            <button type="button" class="p-4 rounded-lg border border-border bg-surface text-left hover:border-primary">
+              <span class="font-headline text-headline-sm text-text-primary block">Strength &amp; activity support</span>
+              <span class="text-body-md text-text-secondary">Protein-aware everyday meals</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Step 5: Food Preferences -->
+        <section class="wizard-step flex flex-col gap-6" data-step="5" hidden>
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary mb-1">Food &amp; cuisine preferences</h1>
+            <p class="text-body-md text-text-secondary">Select your eating pattern and favorite regional cuisines.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <span class="px-4 py-2 rounded-full bg-primary-soft text-on-primary-soft border border-primary font-label text-label-md">Omnivore</span>
+            <span class="px-4 py-2 rounded-full bg-surface text-text-primary border border-border font-label text-label-md">Vegetarian</span>
+            <span class="px-4 py-2 rounded-full bg-surface text-text-primary border border-border font-label text-label-md">Vegan</span>
+            <span class="px-4 py-2 rounded-full bg-surface text-text-primary border border-border font-label text-label-md">Pescatarian</span>
+            <span class="px-4 py-2 rounded-full bg-primary-soft text-on-primary-soft border border-primary font-label text-label-md">Mediterranean</span>
+            <span class="px-4 py-2 rounded-full bg-primary-soft text-on-primary-soft border border-primary font-label text-label-md">South Asian</span>
+          </div>
+        </section>
+
+        <!-- Step 6: Allergies & Intolerances -->
+        <section class="wizard-step flex flex-col gap-6" data-step="6" hidden>
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary mb-1">Allergies &amp; intolerances</h1>
+            <p class="text-body-md text-text-secondary">Select any foods to exclude from recipes and meal plans.</p>
+          </div>
+          <div role="alert" data-component-id="alert-warning" data-component-type="alert" data-component-variant="warning" class="flex items-start gap-3 p-4 rounded-lg bg-warning-soft text-on-warning-soft border border-warning/30">
+            <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">warning</span>
+            <span class="text-body-md">Always verify packaged ingredient labels. Health Diet Planner cannot guarantee the absence of cross-contact or trace allergens.</span>
+          </div>
+          <div id="allergen-chips" class="flex flex-wrap gap-2.5">
+            <button type="button" class="allergen-chip min-h-[40px] px-4 py-2 rounded-full bg-error-soft text-on-error-soft border border-error/40 font-label text-label-md">Peanuts</button>
+            <button type="button" class="allergen-chip min-h-[40px] px-4 py-2 rounded-full bg-error-soft text-on-error-soft border border-error/40 font-label text-label-md">Tree nuts</button>
+            <button type="button" class="allergen-chip min-h-[40px] px-4 py-2 rounded-full bg-surface text-text-primary border border-border font-label text-label-md">Dairy</button>
+            <button type="button" class="allergen-chip min-h-[40px] px-4 py-2 rounded-full bg-surface text-text-primary border border-border font-label text-label-md">Gluten</button>
+            <button type="button" class="allergen-chip min-h-[40px] px-4 py-2 rounded-full bg-surface text-text-primary border border-border font-label text-label-md">Shellfish</button>
+            <button type="button" class="allergen-chip min-h-[40px] px-4 py-2 rounded-full bg-surface text-text-primary border border-border font-label text-label-md">Soy</button>
+          </div>
+          <div class="flex flex-col gap-2 pt-1">
+            <label for="custom-allergen-input" class="font-label text-label-md text-text-primary">Add custom allergen</label>
+            <div class="flex items-center gap-2.5">
+              <input id="custom-allergen-input" type="text" placeholder="e.g. Sesame" class="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-md bg-surface border border-border text-body-md">
+              <button id="btn-add-allergen" type="button" class="min-h-[44px] px-5 py-2.5 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted">Add</button>
+            </div>
+            <div id="custom-allergen-chips" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+        </section>
+
+        <!-- Step 7: Health & Safety Context -->
+        <section class="wizard-step flex flex-col gap-6" data-step="7" hidden>
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary mb-1">Health &amp; safety check</h1>
+            <p class="text-body-md text-text-secondary">To keep recommendations safe, let us know if any of the following apply. You do not need to enter diagnosis details.</p>
+          </div>
+          <div role="alert" data-component-id="alert-info" data-component-type="alert" data-component-variant="info" class="flex items-start gap-3 p-4 rounded-lg bg-info-soft text-on-info-soft border border-info/20">
+            <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">health_and_safety</span>
+            <span class="text-body-md">If you are pregnant, breastfeeding, under 18, managing a medical condition, or navigating eating-disorder concerns, we recommend working with a qualified healthcare professional before using automated plans.</span>
+          </div>
+          <label class="flex items-center gap-3 p-4 rounded-lg border border-border bg-surface cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 rounded-sm border-border text-primary">
+            <span class="text-body-md text-text-primary">None of these apply; I am looking for general adult wellness &amp; meal-planning support.</span>
+          </label>
+        </section>
+
+        <!-- Step 8: Units & Review Summary -->
+        <section class="wizard-step flex flex-col gap-6" data-step="8" hidden>
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary mb-1">Units &amp; final review</h1>
+            <p class="text-body-md text-text-secondary">Confirm your display preferences before entering your dashboard.</p>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-text-primary">Energy unit</span>
+              <select class="min-h-[44px] px-3 rounded-md bg-surface border border-border text-body-md">
+                <option>kcal (Calories)</option>
+                <option>kJ (Kilojoules)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-text-primary">Water unit</span>
+              <select class="min-h-[44px] px-3 rounded-md bg-surface border border-border text-body-md">
+                <option>ml / L</option>
+                <option>fl oz / cups</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-text-primary">Week starts on</span>
+              <select class="min-h-[44px] px-3 rounded-md bg-surface border border-border text-body-md">
+                <option>Monday</option>
+                <option>Sunday</option>
+              </select>
+            </label>
+          </div>
+          <div class="bg-surface-muted rounded-lg p-5 flex flex-col gap-2">
+            <span class="font-headline text-headline-sm text-text-primary">Profile summary</span>
+            <p class="text-body-md text-text-secondary">Goal: General healthy eating · Pattern: Omnivore · Excluded: Peanuts, Tree nuts · Units: Metric (cm/kg, kcal, ml)</p>
+          </div>
+        </section>
+
+        <!-- Wizard Controls -->
+        <div class="pt-4 border-t border-border flex items-center justify-between gap-4">
+          <button id="btn-back" type="button" disabled class="min-h-[44px] px-5 py-2.5 rounded-md border border-border bg-surface text-text-primary font-label text-label-lg disabled:opacity-40">
+            Back
+          </button>
+          <div class="flex items-center gap-3">
+            <button id="btn-skip" type="button" class="min-h-[44px] px-4 py-2 rounded-md text-primary font-label text-label-lg hover:bg-primary-soft">
+              Skip optional
+            </button>
+            <button id="btn-next" type="button" class="min-h-[44px] px-6 py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark">
+              Continue
+            </button>
+            <a id="btn-finish" hidden href="/app" class="min-h-[44px] px-6 py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark inline-flex items-center">
+              Save &amp; Go to Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    const totalSteps = 8;
+    const steps = document.querySelectorAll('.wizard-step');
+    const stepNum = document.getElementById('step-num');
+    const progressFill = document.getElementById('progress-fill');
+    const btnBack = document.getElementById('btn-back');
+    const btnNext = document.getElementById('btn-next');
+    const btnSkip = document.getElementById('btn-skip');
+    const btnFinish = document.getElementById('btn-finish');
+
+    function renderStep() {
+      steps.forEach((s) => {
+        s.hidden = Number(s.dataset.step) !== currentStep;
+      });
+      stepNum.textContent = String(currentStep);
+      progressFill.style.width = `${(currentStep / totalSteps) * 100}%`;
+      btnBack.disabled = currentStep === 1;
+      const isLast = currentStep === totalSteps;
+      btnNext.hidden = isLast;
+      btnSkip.hidden = isLast;
+      btnFinish.hidden = !isLast;
+    }
+
+    btnNext.addEventListener('click', () => {
+      if (currentStep < totalSteps) { currentStep++; renderStep(); }
+    });
+    btnSkip.addEventListener('click', () => {
+      if (currentStep < totalSteps) { currentStep++; renderStep(); }
+    });
+    btnBack.addEventListener('click', () => {
+      if (currentStep > 1) { currentStep--; renderStep(); }
+    });
+
+    const langSelect = document.getElementById('pref-language');
+    if (langSelect) {
+      langSelect.addEventListener('change', (e) => {
+        const isUrdu = e.target.value === 'ur';
+        document.documentElement.dir = isUrdu ? 'rtl' : 'ltr';
+        document.documentElement.lang = isUrdu ? 'ur' : 'en';
+      });
+    }
+
+    document.querySelectorAll('.allergen-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const active = chip.classList.contains('bg-error-soft');
+        chip.classList.toggle('bg-error-soft', !active);
+        chip.classList.toggle('text-on-error-soft', !active);
+        chip.classList.toggle('border-error/40', !active);
+        chip.classList.toggle('bg-surface', active);
+        chip.classList.toggle('text-text-primary', active);
+        chip.classList.toggle('border-border', active);
+      });
+    });
+
+    const customInput = document.getElementById('custom-allergen-input');
+    const customBtn = document.getElementById('btn-add-allergen');
+    const customContainer = document.getElementById('custom-allergen-chips');
+    if (customBtn && customInput && customContainer) {
+      customBtn.addEventListener('click', () => {
+        const val = customInput.value.trim();
+        if (!val) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'min-h-[40px] px-4 py-1.5 rounded-full bg-error-soft text-on-error-soft border border-error/40 font-label text-label-md inline-flex items-center gap-1.5';
+        chip.innerHTML = `<span></span><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>`;
+        chip.firstChild.textContent = val;
+        chip.addEventListener('click', () => chip.remove());
+        customContainer.appendChild(chip);
+        customInput.value = '';
+      });
+    }
+  </script>
+
+
+</body></html>

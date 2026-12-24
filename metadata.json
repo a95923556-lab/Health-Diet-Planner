@@ -1,0 +1,6 @@
+{
+  "name": "Health Diet Planner",
+  "description": "Calm, evidence-minded nutrition and meal planning platform with personalized diet plans, global recipes, food diary, hydration tracking, nutritionist collaboration, admin console, English/Urdu RTL support, and installable PWA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

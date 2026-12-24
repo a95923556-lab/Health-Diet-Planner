@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Recipe Creator — Health Diet Planner</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#176B4D',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#104B38',
+        'on-primary-dark': '#FFFFFF',
+        'primary-soft': '#E7F4ED',
+        'on-primary-soft': '#104B38',
+        'accent': '#C7E98B',
+        'on-accent': '#192820',
+        'background': '#F6F8F6',
+        'on-background': '#192820',
+        'surface': '#FFFFFF',
+        'on-surface': '#192820',
+        'surface-muted': '#EEF3EF',
+        'on-surface-muted': '#192820',
+        'text-primary': '#192820',
+        'text-secondary': '#58665E',
+        'border': '#E1E9E3',
+        'outline': '#58665E',
+        'success': '#23845B',
+        'on-success': '#FFFFFF',
+        'success-soft': '#E7F4ED',
+        'on-success-soft': '#104B38',
+        'warning': '#B7791F',
+        'on-warning': '#1F1F1F',
+        'warning-soft': '#FEF6E6',
+        'on-warning-soft': '#7C4D0B',
+        'error': '#B83E3E',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FDECEC',
+        'on-error-soft': '#8B2626',
+        'info': '#3C78A8',
+        'on-info': '#FFFFFF',
+        'info-soft': '#EBF3FA',
+        'on-info-soft': '#1E4C72',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-[248px] shrink-0 bg-surface border-r border-border flex flex-col justify-between p-4">
+      <div class="flex flex-col gap-6">
+        <a href="/" class="flex items-center gap-2.5 px-2 pt-1">
+          <span class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">eco</span>
+          </span>
+          <span class="font-headline text-headline-sm text-text-primary">Health Diet Planner</span>
+        </a>
+        <nav aria-label="App navigation" class="flex flex-col gap-1">
+          <a href="/app" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="/app/diet-plans/:planId" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+            <span>Diet Plans</span>
+          </a>
+          <a href="/app/meal-planner" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span>Meal Planner</span>
+          </a>
+          <a href="/recipes" class="min-h-[44px] px-3 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>
+            <span>Recipes</span>
+          </a>
+          <a href="/app/foods" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">nutrition</span>
+            <span>Food Database</span>
+          </a>
+          <a href="/app/diary" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">book</span>
+            <span>Food Diary</span>
+          </a>
+          <a href="/app/progress" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">insights</span>
+            <span>Progress</span>
+          </a>
+          <a href="/app/hydration" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">water_drop</span>
+            <span>Hydration</span>
+          </a>
+          <a href="/app/grocery-list" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_basket</span>
+            <span>Grocery List</span>
+          </a>
+          <a href="/app/assistant" class="min-h-[44px] px-3 rounded-md text-text-secondary hover:bg-surface-muted hover:text-text-primary font-label text-label-lg flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat_bubble_outline</span>
+            <span>AI Assistant</span>
+          </a>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-border flex flex-col gap-1">
+        <a href="/nutritionists" class="min-h-[40px] px-3 rounded-md text-text-secondary hover:bg-surface-muted font-label text-label-md flex items-center gap-3">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+          <span>Nutritionists</span>
+        </a>
+        <a href="/app/membership" class="min-h-[40px] px-3 rounded-md text-text-secondary hover:bg-surface-muted font-label text-label-md flex items-center gap-3">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">workspace_premium</span>
+          <span>Membership</span>
+        </a>
+        <a href="/app/settings" class="min-h-[40px] px-3 rounded-md text-text-secondary hover:bg-surface-muted font-label text-label-md flex items-center gap-3">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-border px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <h1 class="font-headline text-headline-sm text-text-primary">AI Recipe Creator</h1>
+          <span class="px-2.5 py-1 rounded-full bg-primary-soft text-on-primary-soft text-label-sm font-label">AI Suggestion Workspace</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="/recipes" class="min-h-[40px] px-3 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span>Browse Recipes</span>
+          </a>
+          <div class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md flex items-center justify-center">AO</div>
+        </div>
+      </header>
+
+      <main class="max-w-[1440px] w-full mx-auto px-8 py-8 flex flex-col gap-6">
+        <!-- Safety & Review Banner -->
+        <div class="bg-info-soft border border-border rounded-lg p-4 flex items-start gap-3">
+          <span class="material-symbols-outlined text-[20px] text-on-info-soft shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p class="text-body-md text-on-info-soft">AI-generated recipes are culinary suggestions and have not been professionally reviewed. Review ingredients, cooking temperatures, and allergen labels before saving or adding to your meal plan.</p>
+        </div>
+
+        <div class="grid grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Generator Form -->
+          <section class="col-span-5 bg-surface border border-border rounded-xl p-6 flex flex-col gap-5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-text-primary">What&#39;s in my kitchen?</h2>
+              <button type="button" class="text-label-md font-label text-primary hover:underline">Load Pantry Staples</button>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="available-ingredients" class="text-label-md font-label text-text-primary">Available ingredients</label>
+              <input id="available-ingredients" type="text" value="Chickpeas, spinach, coconut milk, tomatoes, ginger" class="min-h-[44px] w-full rounded-md border-border bg-surface text-body-md text-text-primary focus:border-primary focus:ring-primary">
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="px-3 py-1 rounded-full bg-surface-muted text-text-primary text-label-sm inline-flex items-center gap-1">Chickpeas <button type="button" aria-label="Remove chickpeas" class="text-text-secondary hover:text-text-primary">×</button></span>
+                <span class="px-3 py-1 rounded-full bg-surface-muted text-text-primary text-label-sm inline-flex items-center gap-1">Spinach <button type="button" aria-label="Remove spinach" class="text-text-secondary hover:text-text-primary">×</button></span>
+                <span class="px-3 py-1 rounded-full bg-surface-muted text-text-primary text-label-sm inline-flex items-center gap-1">Coconut milk <button type="button" aria-label="Remove coconut milk" class="text-text-secondary hover:text-text-primary">×</button></span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="avoid-ingredients" class="text-label-md font-label text-text-primary">Ingredients to avoid</label>
+              <input id="avoid-ingredients" type="text" value="Peanuts, tree nuts, shellfish" class="min-h-[44px] w-full rounded-md border-border bg-surface text-body-md text-text-primary focus:border-primary focus:ring-primary">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label for="cuisine-pref" class="text-label-md font-label text-text-primary">Cuisine</label>
+                <select id="cuisine-pref" class="min-h-[44px] rounded-md border-border bg-surface text-body-md text-text-primary focus:border-primary focus:ring-primary">
+                  <option selected>South Asian</option>
+                  <option>Mediterranean</option>
+                  <option>East Asian</option>
+                  <option>Any Cuisine</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="meal-type" class="text-label-md font-label text-text-primary">Meal type</label>
+                <select id="meal-type" class="min-h-[44px] rounded-md border-border bg-surface text-body-md text-text-primary focus:border-primary focus:ring-primary">
+                  <option selected>Dinner</option>
+                  <option>Lunch</option>
+                  <option>Breakfast</option>
+                  <option>Snack</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="servings-input" class="text-label-md font-label text-text-primary">Servings</label>
+                <select id="servings-input" class="min-h-[44px] rounded-md border-border bg-surface text-body-md text-text-primary focus:border-primary focus:ring-primary">
+                  <option>1 serving</option>
+                  <option selected>2 servings</option>
+                  <option>4 servings</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="prep-time" class="text-label-md font-label text-text-primary">Prep &amp; cook time</label>
+                <select id="prep-time" class="min-h-[44px] rounded-md border-border bg-surface text-body-md text-text-primary focus:border-primary focus:ring-primary">
+                  <option>Under 20 min</option>
+                  <option selected>Under 30 min</option>
+                  <option>Under 45 min</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="skill-level" class="text-label-md font-label text-text-primary">Cooking skill</label>
+                <select id="skill-level" class="min-h-[44px] rounded-md border-border bg-surface text-body-md text-text-primary focus:border-primary focus:ring-primary">
+                  <option selected>Beginner friendly</option>
+                  <option>Intermediate</option>
+                  <option>Confident cook</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="equipment" class="text-label-md font-label text-text-primary">Equipment</label>
+                <select id="equipment" class="min-h-[44px] rounded-md border-border bg-surface text-body-md text-text-primary focus:border-primary focus:ring-primary">
+                  <option selected>One skillet / pot</option>
+                  <option>Sheet pan</option>
+                  <option>Air fryer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <span class="text-label-md font-label text-text-primary">Dietary &amp; allergy profile (from Health Profile)</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-full bg-primary-soft text-on-primary-soft text-label-sm font-label">Plant-forward</span>
+                <span class="px-3 py-1.5 rounded-full bg-warning-soft text-on-warning-soft text-label-sm font-label">Nut-free filter active</span>
+                <span class="px-3 py-1.5 rounded-full bg-surface-muted text-text-secondary text-label-sm">High fiber (~10g+)</span>
+              </div>
+            </div>
+
+            <button type="button" class="min-h-[48px] w-full rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark inline-flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+              <span>Generate Recipe Suggestion</span>
+            </button>
+          </section>
+
+          <!-- Right Column: AI Result & Edit-Before-Save -->
+          <section class="col-span-7 bg-surface border border-border rounded-xl overflow-hidden flex flex-col">
+            <div class="relative h-56 w-full bg-surface-muted">
+              <img src="images/image_1.png" alt="Warm Chickpea and Spinach Coconut Curry" class="w-full h-full object-cover">
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-surface text-text-primary border border-border text-label-sm font-label">AI Draft · Edit before saving</span>
+            </div>
+
+            <div class="p-6 flex flex-col gap-6">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h2 class="font-headline text-headline-lg text-text-primary">One-Pot Chickpea &amp; Spinach Curry</h2>
+                  <p class="text-body-md text-text-secondary mt-1">South Asian · 25 min · 2 servings · One pot</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" class="min-h-[40px] px-3 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+                    <span>Regenerate</span>
+                  </button>
+                  <button type="button" class="min-h-[40px] px-3 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                    <span>Edit Ingredients</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Estimated Nutrition Strip -->
+              <div class="grid grid-cols-4 gap-3 bg-surface-muted rounded-lg p-4">
+                <div>
+                  <span class="text-label-sm text-text-secondary block">Est. Energy</span>
+                  <span class="font-headline text-headline-sm text-text-primary tabular-nums">460 kcal</span>
+                </div>
+                <div>
+                  <span class="text-label-sm text-text-secondary block">Protein</span>
+                  <span class="font-headline text-headline-sm text-text-primary tabular-nums">17 g</span>
+                </div>
+                <div>
+                  <span class="text-label-sm text-text-secondary block">Carbs</span>
+                  <span class="font-headline text-headline-sm text-text-primary tabular-nums">52 g</span>
+                </div>
+                <div>
+                  <span class="text-label-sm text-text-secondary block">Fiber</span>
+                  <span class="font-headline text-headline-sm text-text-primary tabular-nums">12 g</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-6">
+                <div class="flex flex-col gap-3">
+                  <h3 class="font-headline text-headline-sm text-text-primary">Ingredients (Editable)</h3>
+                  <ul class="flex flex-col gap-2 text-body-md text-text-primary">
+                    <li class="flex items-center justify-between py-1.5 border-b border-border"><span>Cooked chickpeas, drained</span><span class="text-text-secondary tabular-nums">300 g</span></li>
+                    <li class="flex items-center justify-between py-1.5 border-b border-border"><span>Fresh baby spinach</span><span class="text-text-secondary tabular-nums">120 g</span></li>
+                    <li class="flex items-center justify-between py-1.5 border-b border-border"><span>Light coconut milk</span><span class="text-text-secondary tabular-nums">200 ml</span></li>
+                    <li class="flex items-center justify-between py-1.5 border-b border-border"><span>Diced tomatoes</span><span class="text-text-secondary tabular-nums">250 g</span></li>
+                    <li class="flex items-center justify-between py-1.5"><span>Fresh ginger, garlic &amp; cumin</span><span class="text-text-secondary tabular-nums">1 tbsp</span></li>
+                  </ul>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                  <h3 class="font-headline text-headline-sm text-text-primary">Preparation Steps</h3>
+                  <ol class="flex flex-col gap-2.5 text-body-md text-text-primary list-decimal list-inside">
+                    <li>Sauté grated ginger, garlic, and cumin in 1 tsp olive oil for 2 minutes until fragrant.</li>
+                    <li>Stir in diced tomatoes and chickpeas; simmer for 8 minutes.</li>
+                    <li>Pour in light coconut milk and fold in spinach until wilted, about 4 minutes.</li>
+                    <li>Season to taste and serve warm.</li>
+                  </ol>
+                </div>
+              </div>
+
+              <!-- Allergen Safety Note -->
+              <div class="bg-warning-soft border border-border rounded-lg p-3.5 flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[18px] text-on-warning-soft shrink-0 mt-0.5" aria-hidden="true">warning</span>
+                <p class="text-label-md text-on-warning-soft">Safety check: Generated without peanuts or tree nuts. Always verify canned coconut milk and spice blend labels for facility cross-contact.</p>
+              </div>
+
+              <!-- Review & Save Actions -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
+                <span class="text-label-sm text-text-secondary">Not yet saved to your plan</span>
+                <div class="flex items-center gap-3">
+                  <button type="button" class="min-h-[44px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_basket</span>
+                    <span>Add to Grocery List</span>
+                  </button>
+                  <button type="button" class="min-h-[44px] px-4 rounded-md border border-border bg-surface text-text-primary font-label text-label-md hover:bg-surface-muted inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_add_on</span>
+                    <span>Add to Meal Plan</span>
+                  </button>
+                  <button type="button" class="min-h-[44px] px-5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_add</span>
+                    <span>Save Recipe</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
