@@ -180,6 +180,7 @@ const DEFAULT_STATE: PersistedState = {
   featureFlags: SEED_FEATURE_FLAGS,
   auditLogs: SEED_AUDIT_LOGS,
   safetyEvents: SEED_AI_SAFETY_EVENTS,
+  cloudSyncWarning: '',
   freeAiDailyLimit: 5,
   premiumAiDailyLimit: 50,
   aiScannerEnabled: true,
