@@ -1,6 +1,7 @@
 import {
   aiText,
   authenticate,
+  consumeAiQuota,
   containsAllergen,
   isResponse,
   json,
@@ -45,8 +46,12 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
     `Cuisine: ${cuisine}. Servings: ${servings}. Maximum total preparation/cooking time: ${maxTimeMin} minutes. Language: ${language}.`,
   ].join('\n');
 
+  const model = env.AI_MODEL_RECIPE || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+  const quotaError = await consumeAiQuota(request, env, 'recipe', model);
+  if (quotaError) return quotaError;
+
   try {
-    const result = await env.AI.run(env.AI_MODEL_RECIPE || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+    const result = await env.AI.run(model, {
       prompt,
       response_format: { type: 'json_object' },
       max_tokens: 1100,
@@ -82,7 +87,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
       allergen_codes: [],
       cross_contact_note: typeof parsed.cross_contact_note === 'string' ? parsed.cross_contact_note.slice(0, 500) : 'Check every packaged ingredient for allergens and cross-contact.',
     };
-    return json({ recipe: safeRecipe, modelUsed: env.AI_MODEL_RECIPE || '@cf/meta/llama-3.3-70b-instruct-fp8-fast' });
+    return json({ recipe: safeRecipe, modelUsed: model });
   } catch {
     return json({ error: 'The AI recipe service returned an invalid response or is temporarily unavailable.' }, 502);
   }
