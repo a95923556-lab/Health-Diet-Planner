@@ -302,14 +302,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       const profileName = profileResult.data?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || '';
       const now = new Date().toISOString();
 
-      const savedAllergens = (allergensResult.data || []).flatMap((row) =>
-        row.allergens?.code ? [row.allergens.code] : []
-      );
+      const savedAllergens = (allergensResult.data || []).flatMap((row) => {
+        const allergen = Array.isArray(row.allergens) ? row.allergens[0] : row.allergens;
+        return allergen?.code ? [allergen.code] : [];
+      });
       const customAllergens = (allergensResult.data || [])
         .flatMap((row) => typeof row.custom_label === 'string' ? row.custom_label.split(',').map((value) => value.trim()).filter(Boolean) : []);
-      const savedRestrictions = (restrictionsResult.data || []).flatMap((row) =>
-        row.dietary_restrictions?.code ? [row.dietary_restrictions.code] : []
-      );
+      const savedRestrictions = (restrictionsResult.data || []).flatMap((row) => {
+        const restriction = Array.isArray(row.dietary_restrictions) ? row.dietary_restrictions[0] : row.dietary_restrictions;
+        return restriction?.code ? [restriction.code] : [];
+      });
 
       setState((prev) => ({
         ...prev,
