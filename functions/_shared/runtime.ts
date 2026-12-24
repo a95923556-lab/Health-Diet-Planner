@@ -83,8 +83,11 @@ export async function loadUserAllergens(user: AuthenticatedUser, request: Reques
       headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: authorization },
     });
     if (!response.ok) return json({ error: 'Could not load your saved allergen profile.' }, 503);
-    const rows = await response.json() as Array<{ custom_label?: string | null; allergens?: { code?: string; label_en?: string } | null }>;
-    return rows.flatMap((row) => [row.allergens?.code, row.allergens?.label_en, row.custom_label]).filter((v): v is string => Boolean(v));
+    const rows = await response.json() as Array<{ custom_label?: string | null; allergens?: { code?: string; label_en?: string } | Array<{ code?: string; label_en?: string }> | null }>;
+    return rows.flatMap((row) => {
+      const related = Array.isArray(row.allergens) ? row.allergens[0] : row.allergens;
+      return [related?.code, related?.label_en, row.custom_label].filter((value): value is string => Boolean(value));
+    });
   } catch {
     return json({ error: 'Could not load your saved allergen profile.' }, 503);
   }
