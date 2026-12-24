@@ -2,39 +2,40 @@
 
 ## Platform foundation
 - [x] Create and verify public, private, and AI temporary R2 buckets in APAC.
-- [x] Connect R2 bindings to the Cloudflare Pages Functions project.
-- [x] Configure Workers AI binding and Pages Functions routing.
-- [ ] Verify latest Pages deployment and live `/api/health`.
-- [ ] Commit a reproducible npm lockfile.
-- [ ] Confirm CI TypeScript, unit tests, and production build all pass on latest main.
+- [x] Bind R2 and Workers AI to Cloudflare Pages Functions.
+- [x] Add Pages Functions routing and health endpoint.
+- [x] Remove stale Bun lock so Pages builds using npm.
+- [x] CI TypeScript, unit tests and Vite build passed on main commit `5a632fc`.
+- [ ] Commit reproducible npm lockfile.
+- [ ] Confirm latest Pages deployment and manually verify live `/api/health`.
 
 ## Authentication and data security
-- [x] Apply initial Supabase schema and enable RLS on all 50 public tables.
-- [x] Move SECURITY DEFINER helpers into non-exposed private schema.
-- [x] Add signup profile trigger; never trust browser role metadata.
-- [x] Add Supabase sign-up/sign-in/reset and route guards.
-- [x] Persist onboarding health, preferences, safety disclosures, allergens, and dietary restrictions.
-- [x] Enforce server-side AI daily quotas using authenticated DB identity.
-- [ ] Set production Supabase Site URL/redirect allowlist and email delivery.
+- [x] Apply Supabase schema; all 50 public tables have RLS enabled.
+- [x] Move SECURITY DEFINER helpers to non-exposed private schema.
+- [x] Add trusted auth profile trigger; never trust browser role metadata.
+- [x] Implement Supabase signup/sign-in/reset and route guards.
+- [x] Persist onboarding profile, preferences, safety disclosures, allergens and restrictions.
+- [x] Persist and hydrate food diary, hydration and weight records.
+- [x] Enforce server-side AI quotas (5 free / 50 premium).
+- [ ] Set Supabase Site URL/redirect allowlist and production email delivery.
 - [ ] Enable leaked-password protection.
-- [ ] Persist diary, hydration, weight, plans, groceries, and chat history to Supabase and hydrate them on login.
+- [ ] Persist meal plans, grocery/pantry data, habits and AI chat history to Supabase.
 
 ## AI and media
-- [x] Add authenticated Workers AI chat and recipe endpoints.
-- [x] Add authenticated vision food scanner endpoint with allergen checks.
-- [x] Resize/re-encode scanner images and delete temporary R2 objects after inference.
-- [ ] Validate live AI inference in a controlled owner-approved usage test.
-- [ ] Implement general public/private media upload, file validation, image compression, and owner-authorized retrieval.
-- [ ] Add durable AI observability and safety review workflow.
+- [x] Implement authenticated AI chat and recipe endpoints.
+- [x] Implement authenticated vision scanner with allergen checks.
+- [x] Compress scanner images and clean temporary R2 objects.
+- [ ] Run controlled live AI inference test with owner acceptance of usage charges.
+- [ ] Implement general private/public media upload, validation, compression and owner-authorized retrieval.
 
 ## Catalog and professional workflows
-- [x] Seed allergen and dietary restriction reference tables.
-- [ ] Populate food and recipe catalogs from reviewed, attributable sources; verify nutrition values and allergen mappings.
-- [ ] Complete nutritionist verification, availability, consultation assignment, and review workflows.
-- [ ] Bootstrap the first admin role securely through a controlled owner process.
+- [x] Seed allergen, dietary restriction and nutrition-source references.
+- [ ] Populate food/recipe catalogs from reviewed attributable data and verified allergen mappings.
+- [ ] Complete nutritionist verification, consultation assignment and plan review.
+- [ ] Bootstrap first admin role via a controlled owner process.
 
 ## Billing and product QA
 - [x] Keep checkout explicitly disabled until Stripe is configured.
-- [ ] Implement Stripe checkout, signed webhooks, idempotency, and server-side entitlement changes.
-- [ ] Run role isolation, data ownership, accessibility, responsive, PWA, and error-path manual tests.
-- [ ] Owner acceptance and production health-data use remain pending until cloud sync and manual tests are complete.
+- [ ] Implement Stripe checkout, signed webhooks, idempotency and entitlements.
+- [ ] Run full role isolation, data ownership, accessibility, responsive and PWA manual QA.
+- [ ] Owner acceptance and production health-data use remain pending until remaining cloud sync and manual tests are complete.
