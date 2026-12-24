@@ -21,6 +21,7 @@ import {
   SEED_WATER_LOGS,
   SEED_WEIGHT_ENTRIES,
 } from '../data/seedData';
+import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase/client';
 import type {
   AdminAuditLog,
   AiMessage,
@@ -249,7 +250,10 @@ interface AppStateContextValue {
 const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<PersistedState>(loadInitialState);
+  const [state, setState] = useState<PersistedState>(() => {
+    const initial = loadInitialState();
+    return isSupabaseConfigured ? { ...initial, isAuthenticated: false, role: 'guest' } : initial;
+  });
 
   useEffect(() => {
     try {
@@ -258,6 +262,34 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       // ignore storage quota
     }
   }, [state]);
+
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+
+    let active = true;
+    const applySession = (session: Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']) => {
+      if (!active) return;
+      const user = session?.user;
+      setState((prev) => ({
+        ...prev,
+        isAuthenticated: Boolean(user && user.email_confirmed_at),
+        role: user && user.email_confirmed_at ? 'user' : 'guest',
+        userName: user?.user_metadata?.full_name || user?.email?.split('@')[0] || '',
+        userEmail: user?.email || '',
+      }));
+    };
+
+    void supabase.auth.getSession().then(({ data }) => applySession(data.session));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      applySession(session);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const allUserAllergens = [...state.allergens, ...state.customAllergens].filter(Boolean);
 
@@ -278,12 +310,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         userEmail: email || prev.userEmail,
         role,
       })),
-    signOutDemo: () =>
+    signOutDemo: () => {
+      const supabase = getSupabaseClient();
+      if (supabase) void supabase.auth.signOut();
       setState((prev) => ({
         ...prev,
         isAuthenticated: false,
         role: 'guest',
-      })),
+      }));
+    },
     updatePreferences: (patch) =>
       setState((prev) => ({
         ...prev,
