@@ -1,31 +1,45 @@
-# Active Implementation Plan — Cloudflare + R2 Foundation
+# Active Implementation Plan — Production Backend Completion
 
 ## Scope
-Prepare the existing Health Diet Planner repository and connected Cloudflare/Supabase projects for a safe first Cloudflare deployment. Work only on GitHub main.
+Continue the existing Health Diet Planner on GitHub `main` and the connected Cloudflare/Supabase projects. Do not create branches or PRs.
 
-## Verified baseline
-- R2 public/private/AI-temp buckets created and verified in APAC.
-- Worker source currently contains placeholder AI, media, and billing handlers.
-- Supabase live project was healthy but had no public tables and no applied migrations at inspection time.
-- Existing initial migration requires review before application.
-- Cloudflare Worker was not deployed at inspection time.
+## Completed and verified infrastructure
+- R2 public/private/AI-temp buckets created in APAC.
+- Cloudflare Pages Functions routing enabled with R2 and Workers AI bindings configured in Wrangler.
+- Supabase initial schema applied; 50 public tables all have RLS enabled.
+- Anonymous table privileges checked: anon cannot read profiles or health profiles.
+- RLS security helpers moved to non-exposed `private` schema.
+- Allergen/dietary restriction reference catalogs seeded.
+- Server-side daily AI quotas created: 5 free / 50 active premium requests.
+- Supabase security advisor has only the leaked-password-protection warning; performance advisor reports unused indexes only.
 
-## Work sequence
-1. Verify bucket bindings and Cloudflare target.
-2. Establish CI for typecheck, tests, and Vite build.
-3. Review package manager, Wrangler dependency and reproducible lockfile.
-4. Review Supabase migration for RLS and role escalation issues before applying.
-5. Implement authenticated Worker routes, R2 upload validation/compression, and private media ownership.
-6. Implement Workers AI routes and safe schema validation.
-7. Keep Stripe checkout disabled until provider secrets, product/price mapping and webhook verification are configured.
-8. Deploy the exact verified main commit and validate live endpoints.
-9. Complete manual owner acceptance.
+## Implemented in source
+- Supabase auth signup/sign-in/password reset, session/profile hydration, route guards.
+- Onboarding persistence for health profile, preferences, disclosures, allergens and restrictions.
+- Authenticated AI chat, recipe and food image analysis Pages Functions.
+- Allergen filtering merges server-saved and active UI choices.
+- Food scanner image compression and temporary R2 cleanup.
+- Explicit disabled billing checkout response until Stripe is configured.
+- CI workflow and Pages build configuration; stale Bun lock removed so Pages can install with npm.
 
-## Acceptance gates
-- No secrets committed or exposed.
-- RLS is not weakened; every exposed private table has correct policies.
-- Uploads validate actual file signatures and are resized/re-encoded/compressed; reject processed images that are not smaller.
-- Private R2 objects are never publicly addressable.
-- No sensitive health/chat data is cached or logged by default.
-- CI, build, Worker dry-run, deployment, and production health are individually verified.
-- Owner manual tests remain pending until explicitly confirmed.
+## Verification gates still open
+1. CI must pass TypeScript, unit tests and Vite production build on latest main.
+2. Latest Cloudflare Pages deployment must complete; verify `/api/health` returns healthy AI/R2 bindings.
+3. Test Supabase signup/confirmation/login and onboarding manually after auth redirect/SMTP settings are configured.
+4. Test AI inference only in a controlled usage test because model calls can incur charges.
+5. Persist all remaining personal app data (diary, water, weight, meal plans, groceries, AI conversation history) to Supabase before production health-data use.
+6. Populate food/recipe catalogs from reviewed attributable sources; do not treat demo seeds as verified nutrition.
+7. Implement general private/public media upload and owner-authorized retrieval.
+8. Implement Stripe only after real provider credentials, price mapping and webhook verification are configured.
+9. Complete admin bootstrap and nutritionist verification workflows.
+
+## Owner-only dashboard tasks
+- Supabase Authentication URL Configuration: Site URL `https://health-diet-planner.pages.dev`; allow required production and preview redirect URLs.
+- Enable leaked-password protection.
+- Configure production SMTP and verify email/reset delivery.
+- Complete manual owner acceptance and cross-device checks after cloud sync is implemented.
+
+## Safety constraints
+- Never expose service-role keys, Stripe secrets, or private keys.
+- Do not weaken RLS or test using real user health data.
+- Do not claim production completion until CI, Pages deployment, runtime health, owner auth, AI, and manual tests are independently verified.
