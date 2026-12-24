@@ -44,7 +44,7 @@ export const foodRepository = {
 export const nutritionistRepository = {
   async listVerified(): Promise<NutritionistProfile[]> {
     const client = getSupabaseClient();
-    if (!client) return SEED_NUTRITIONISTS;
+    if (!client) return [];
     const { data, error } = await client
       .from('nutritionist_profiles')
       .select('*')
