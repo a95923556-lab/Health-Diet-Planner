@@ -495,54 +495,279 @@ create table if not exists platform_feature_flags (
   updated_at timestamptz not null default now()
 );
 
--- Enable Row Level Security across private user tables
+-- Enable RLS on every application table. Unmatched tables default-deny.
 alter table profiles enable row level security;
 alter table health_profiles enable row level security;
 alter table user_preferences enable row level security;
+alter table allergens enable row level security;
+alter table user_allergens enable row level security;
+alter table dietary_restrictions enable row level security;
+alter table user_dietary_restrictions enable row level security;
+alter table safety_disclosures enable row level security;
+alter table nutrition_sources enable row level security;
+alter table food_items enable row level security;
+alter table food_allergen_links enable row level security;
+alter table food_portions enable row level security;
+alter table food_aliases enable row level security;
+alter table media_assets enable row level security;
+alter table recipes enable row level security;
+alter table recipe_ingredients enable row level security;
+alter table recipe_steps enable row level security;
+alter table recipe_allergen_links enable row level security;
+alter table recipe_tags enable row level security;
+alter table recipe_tag_links enable row level security;
+alter table recipe_nutrition_snapshots enable row level security;
 alter table diet_plans enable row level security;
+alter table diet_plan_days enable row level security;
+alter table plan_meals enable row level security;
 alter table food_diary_entries enable row level security;
-alter table water_logs enable row level security;
+alter table food_scan_sessions enable row level security;
 alter table weight_entries enable row level security;
-alter table ai_conversations enable row level security;
-alter table ai_messages enable row level security;
-alter table subscriptions enable row level security;
+alter table progress_goals enable row level security;
+alter table water_logs enable row level security;
+alter table habit_definitions enable row level security;
+alter table habit_logs enable row level security;
+alter table grocery_lists enable row level security;
+alter table grocery_list_items enable row level security;
+alter table pantry_items enable row level security;
+alter table nutritionist_profiles enable row level security;
+alter table nutritionist_availability enable row level security;
 alter table consultation_requests enable row level security;
 alter table nutritionist_client_assignments enable row level security;
+alter table plan_reviews enable row level security;
+alter table subscription_plans enable row level security;
+alter table subscriptions enable row level security;
+alter table billing_events enable row level security;
+alter table ai_conversations enable row level security;
+alter table ai_messages enable row level security;
+alter table ai_usage_events enable row level security;
+alter table ai_safety_events enable row level security;
+alter table notifications enable row level security;
+alter table support_tickets enable row level security;
 alter table admin_audit_logs enable row level security;
-alter table food_items enable row level security;
-alter table recipes enable row level security;
+alter table platform_feature_flags enable row level security;
 
--- Helper predicates
-create or replace function is_admin() returns boolean language sql stable security definer as $$
-  select exists (select 1 from profiles where id = auth.uid() and role = 'admin');
+-- RLS helper functions use a fixed search_path and run as their owner.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin'
+  );
 $$;
 
--- Owner-only policies for private health data (admins do NOT read personal diaries/chats by default)
-create policy "profiles_owner_select" on profiles for select using (id = auth.uid() or is_admin());
-create policy "profiles_owner_update" on profiles for update using (id = auth.uid()) with check (id = auth.uid() and role = (select role from profiles where id = auth.uid()));
-create policy "health_profiles_owner_all" on health_profiles for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "user_preferences_owner_all" on user_preferences for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "diary_owner_all" on food_diary_entries for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "water_owner_all" on water_logs for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "weight_owner_all" on weight_entries for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "ai_conv_owner_all" on ai_conversations for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "ai_msg_owner_all" on ai_messages for all using (
-  exists (select 1 from ai_conversations c where c.id = conversation_id and c.user_id = auth.uid())
-);
-create policy "diet_plans_owner_or_assigned_nut" on diet_plans for select using (
-  user_id = auth.uid()
-  or exists (
-    select 1 from nutritionist_client_assignments a
-    where a.client_user_id = diet_plans.user_id and a.nutritionist_id = auth.uid()
+create or replace function public.current_app_role()
+returns app_role
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select role from public.profiles where id = auth.uid();
+$$;
+
+-- A profile is created by a trusted Auth trigger. Role is never copied from user metadata.
+create or replace function public.handle_new_auth_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+as $$
+begin
+  insert into public.profiles (id, email, full_name, role)
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), split_part(coalesce(new.email, ''), '@', 1)),
+    'user'
   )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_profile on auth.users;
+create trigger on_auth_user_created_profile
+after insert on auth.users
+for each row execute procedure public.handle_new_auth_user();
+
+-- Profiles: users may read their own row and edit only safe display fields.
+create policy profiles_owner_select on profiles for select to authenticated
+using (id = auth.uid() or public.is_admin());
+create policy profiles_admin_manage on profiles for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+
+-- Public reference/catalog data.
+create policy allergens_public_read on allergens for select to anon, authenticated using (true);
+create policy dietary_restrictions_public_read on dietary_restrictions for select to anon, authenticated using (true);
+create policy nutrition_sources_public_read on nutrition_sources for select to anon, authenticated using (true);
+create policy foods_public_read on food_items for select to anon, authenticated
+using (status = 'published' or public.is_admin());
+create policy foods_admin_manage on food_items for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+create policy food_allergen_links_public_read on food_allergen_links for select to anon, authenticated
+using (exists (select 1 from food_items f where f.id = food_item_id and (f.status = 'published' or public.is_admin())));
+create policy food_portions_public_read on food_portions for select to anon, authenticated
+using (exists (select 1 from food_items f where f.id = food_item_id and (f.status = 'published' or public.is_admin())));
+create policy food_aliases_public_read on food_aliases for select to anon, authenticated
+using (exists (select 1 from food_items f where f.id = food_item_id and (f.status = 'published' or public.is_admin())));
+create policy recipes_public_read on recipes for select to anon, authenticated
+using (status = 'published' or public.is_admin());
+create policy recipes_admin_manage on recipes for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+create policy recipe_ingredients_public_read on recipe_ingredients for select to anon, authenticated
+using (exists (select 1 from recipes r where r.id = recipe_id and (r.status = 'published' or public.is_admin())));
+create policy recipe_steps_public_read on recipe_steps for select to anon, authenticated
+using (exists (select 1 from recipes r where r.id = recipe_id and (r.status = 'published' or public.is_admin())));
+create policy recipe_allergen_links_public_read on recipe_allergen_links for select to anon, authenticated
+using (exists (select 1 from recipes r where r.id = recipe_id and (r.status = 'published' or public.is_admin())));
+create policy recipe_tags_public_read on recipe_tags for select to anon, authenticated using (true);
+create policy recipe_tag_links_public_read on recipe_tag_links for select to anon, authenticated
+using (exists (select 1 from recipes r where r.id = recipe_id and (r.status = 'published' or public.is_admin())));
+create policy recipe_nutrition_public_read on recipe_nutrition_snapshots for select to anon, authenticated
+using (exists (select 1 from recipes r where r.id = recipe_id and (r.status = 'published' or public.is_admin())));
+create policy nutritionists_public_read on nutritionist_profiles for select to anon, authenticated
+using (verification_status = 'verified' or id = auth.uid() or public.is_admin());
+create policy nutritionist_availability_public_read on nutritionist_availability for select to anon, authenticated
+using (exists (select 1 from nutritionist_profiles n where n.id = nutritionist_id and (n.verification_status = 'verified' or n.id = auth.uid() or public.is_admin())));
+create policy subscription_plans_public_read on subscription_plans for select to anon, authenticated using (true);
+
+-- Per-user private data.
+create policy health_profiles_owner_all on health_profiles for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy user_preferences_owner_all on user_preferences for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy user_allergens_owner_all on user_allergens for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy user_dietary_restrictions_owner_all on user_dietary_restrictions for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy safety_disclosures_owner_all on safety_disclosures for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy media_assets_owner_read on media_assets for select to authenticated
+using ((bucket_tier = 'public') or owner_user_id = auth.uid());
+create policy media_assets_owner_insert on media_assets for insert to authenticated
+with check (owner_user_id = auth.uid() and bucket_tier in ('private', 'ai_temp'));
+create policy media_assets_owner_delete on media_assets for delete to authenticated
+using (owner_user_id = auth.uid() and bucket_tier in ('private', 'ai_temp'));
+create policy diet_plans_owner_all on diet_plans for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy diet_plans_assigned_nutritionist_read on diet_plans for select to authenticated
+using (exists (
+  select 1 from nutritionist_client_assignments a
+  where a.client_user_id = diet_plans.user_id and a.nutritionist_id = auth.uid()
+));
+create policy diet_plan_days_owner_all on diet_plan_days for all to authenticated
+using (exists (select 1 from diet_plans d where d.id = diet_plan_id and d.user_id = auth.uid()))
+with check (exists (select 1 from diet_plans d where d.id = diet_plan_id and d.user_id = auth.uid()));
+create policy plan_meals_owner_all on plan_meals for all to authenticated
+using (exists (
+  select 1 from diet_plan_days dd join diet_plans d on d.id = dd.diet_plan_id
+  where dd.id = diet_plan_day_id and d.user_id = auth.uid()
+))
+with check (exists (
+  select 1 from diet_plan_days dd join diet_plans d on d.id = dd.diet_plan_id
+  where dd.id = diet_plan_day_id and d.user_id = auth.uid()
+));
+create policy diary_owner_all on food_diary_entries for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy food_scan_owner_all on food_scan_sessions for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy weight_entries_owner_all on weight_entries for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy progress_goals_owner_all on progress_goals for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy water_owner_all on water_logs for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy habits_owner_all on habit_definitions for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy habit_logs_owner_all on habit_logs for all to authenticated
+using (user_id = auth.uid() and exists (
+  select 1 from habit_definitions h where h.id = habit_id and h.user_id = auth.uid()
+))
+with check (user_id = auth.uid() and exists (
+  select 1 from habit_definitions h where h.id = habit_id and h.user_id = auth.uid()
+));
+create policy grocery_lists_owner_all on grocery_lists for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy grocery_items_owner_all on grocery_list_items for all to authenticated
+using (exists (select 1 from grocery_lists g where g.id = grocery_list_id and g.user_id = auth.uid()))
+with check (exists (select 1 from grocery_lists g where g.id = grocery_list_id and g.user_id = auth.uid()));
+create policy pantry_owner_all on pantry_items for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy ai_conversations_owner_all on ai_conversations for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy ai_messages_owner_all on ai_messages for all to authenticated
+using (exists (select 1 from ai_conversations c where c.id = conversation_id and c.user_id = auth.uid()))
+with check (exists (select 1 from ai_conversations c where c.id = conversation_id and c.user_id = auth.uid()));
+create policy ai_usage_owner_read on ai_usage_events for select to authenticated
+using (user_id = auth.uid());
+create policy notifications_owner_all on notifications for all to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy support_ticket_owner_read on support_tickets for select to authenticated
+using (user_id = auth.uid() or public.is_admin());
+create policy support_ticket_owner_insert on support_tickets for insert to authenticated
+with check (user_id = auth.uid());
+create policy consultation_user_read on consultation_requests for select to authenticated
+using (user_id = auth.uid() or exists (
+  select 1 from nutritionist_client_assignments a
+  where a.client_user_id = consultation_requests.user_id and a.nutritionist_id = auth.uid()
+) or public.is_admin());
+create policy consultation_user_insert on consultation_requests for insert to authenticated
+with check (user_id = auth.uid());
+create policy nutritionist_assignments_read on nutritionist_client_assignments for select to authenticated
+using (nutritionist_id = auth.uid() or client_user_id = auth.uid() or public.is_admin());
+create policy plan_reviews_user_or_assigned_read on plan_reviews for select to authenticated
+using (
+  exists (select 1 from diet_plans d where d.id = diet_plan_id and d.user_id = auth.uid())
+  or exists (select 1 from nutritionist_client_assignments a
+    join diet_plans d on d.user_id = a.client_user_id
+    where d.id = plan_reviews.diet_plan_id and a.nutritionist_id = auth.uid())
+  or public.is_admin()
 );
-create policy "diet_plans_owner_write" on diet_plans for insert with check (user_id = auth.uid());
-create policy "diet_plans_owner_update" on diet_plans for update using (user_id = auth.uid());
-create policy "subscriptions_owner_select" on subscriptions for select using (user_id = auth.uid() or is_admin());
--- Catalog read policies
-create policy "recipes_public_read" on recipes for select using (status = 'published' or is_admin());
-create policy "recipes_admin_write" on recipes for all using (is_admin()) with check (is_admin());
-create policy "foods_public_read" on food_items for select using (status = 'published' or is_admin());
-create policy "foods_admin_write" on food_items for all using (is_admin()) with check (is_admin());
--- Admin audit logs strictly admin-only
-create policy "audit_admin_select" on admin_audit_logs for select using (is_admin());
+create policy plan_reviews_assigned_nutritionist_write on plan_reviews for insert to authenticated
+with check (exists (select 1 from nutritionist_client_assignments a
+  join diet_plans d on d.user_id = a.client_user_id
+  where d.id = plan_reviews.diet_plan_id and a.nutritionist_id = auth.uid()));
+create policy plan_reviews_assigned_nutritionist_update on plan_reviews for update to authenticated
+using (exists (select 1 from nutritionist_client_assignments a
+  join diet_plans d on d.user_id = a.client_user_id
+  where d.id = plan_reviews.diet_plan_id and a.nutritionist_id = auth.uid()))
+with check (exists (select 1 from nutritionist_client_assignments a
+  join diet_plans d on d.user_id = a.client_user_id
+  where d.id = plan_reviews.diet_plan_id and a.nutritionist_id = auth.uid()));
+
+-- Privileged/system tables intentionally have no client write policy.
+create policy admin_audit_admin_read on admin_audit_logs for select to authenticated
+using (public.is_admin());
+create policy admin_audit_admin_insert on admin_audit_logs for insert to authenticated
+with check (public.is_admin());
+create policy ai_safety_admin_read on ai_safety_events for select to authenticated
+using (public.is_admin());
+create policy platform_flags_admin_all on platform_feature_flags for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+create policy billing_events_admin_read on billing_events for select to authenticated
+using (public.is_admin());
+create policy subscriptions_owner_read on subscriptions for select to authenticated
+using (user_id = auth.uid() or public.is_admin());
+create policy nutritionist_profile_owner_update on nutritionist_profiles for update to authenticated
+using (id = auth.uid() and public.current_app_role() = 'nutritionist')
+with check (id = auth.uid() and public.current_app_role() = 'nutritionist');
+create policy nutritionist_availability_owner_manage on nutritionist_availability for all to authenticated
+using (nutritionist_id = auth.uid() and public.current_app_role() = 'nutritionist')
+with check (nutritionist_id = auth.uid() and public.current_app_role() = 'nutritionist');
+
+-- Keep client privileges narrow; RLS is the row-level boundary.
+revoke all on all tables in schema public from anon, authenticated;
+grant select on allergens, dietary_restrictions, nutrition_sources, food_items,
+  food_allergen_links, food_portions, food_aliases, recipes, recipe_ingredients,
+  recipe_steps, recipe_allergen_links, recipe_tags, recipe_tag_links,
+  recipe_nutrition_snapshots, nutritionist_profiles, nutritionist_availability,
+  subscription_plans to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke insert, update, delete on profiles from authenticated;
+grant update (full_name, avatar_asset_id) on profiles to authenticated;
