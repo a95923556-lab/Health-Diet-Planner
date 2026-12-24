@@ -7,6 +7,7 @@ import { useAppState } from '../context/AppStateContext';
 import { useI18n } from '../i18n/I18nContext';
 import { useToast } from '../components/ToastContext';
 import type { Recipe } from '../types/schema';
+import { getAuthenticatedHeaders } from '../lib/api/authHeaders';
 
 export function AiRecipeCreatorPage() {
   const { state, allUserAllergens, addCustomRecipe } = useAppState();
@@ -38,7 +39,7 @@ export function AiRecipeCreatorPage() {
     try {
       const resp = await fetch('/api/ai/recipe', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await getAuthenticatedHeaders(),
         body: JSON.stringify({
           ingredients,
           cuisine,
