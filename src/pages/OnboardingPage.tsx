@@ -90,7 +90,6 @@ export function OnboardingPage() {
       return;
     }
 
-    const userId = state.healthProfile.user_id;
     const supabase = getSupabaseClient();
     setSaving(true);
     try {
