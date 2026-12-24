@@ -5,6 +5,7 @@ import { Alert, Badge, Button, Card } from '../components/UI';
 import { useAppState } from '../context/AppStateContext';
 import { useToast } from '../components/ToastContext';
 import { getTodayIso } from '../data/seedData';
+import { getAuthenticatedHeaders } from '../lib/api/authHeaders';
 
 interface ScannedItem {
   name: string;
@@ -49,7 +50,7 @@ export function FoodScannerPage() {
     try {
       const resp = await fetch('/api/ai/food-identify', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await getAuthenticatedHeaders(),
         body: JSON.stringify({
           imageBase64: previewUrl,
           mimeType,
