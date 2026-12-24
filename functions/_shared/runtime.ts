@@ -113,3 +113,31 @@ export function mergeAllergens(saved: string[], supplied: unknown): string[] {
     : [];
   return [...new Set([...saved, ...clientValues])];
 }
+
+export async function consumeAiQuota(
+  request: Request,
+  env: PagesEnv,
+  endpoint: string,
+  model: string,
+): Promise<Response | null> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: 'AI quota service is not configured.' }, 503);
+  const authorization = request.headers.get('Authorization');
+  if (!authorization) return json({ error: 'Sign in is required.' }, 401);
+  try {
+    const response = await fetch(new URL('/rest/v1/rpc/consume_ai_quota', env.SUPABASE_URL), {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: authorization,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_endpoint: endpoint, p_model: model }),
+    });
+    if (!response.ok) return json({ error: 'Could not verify your AI usage allowance.' }, 503);
+    const allowed = await response.json();
+    if (allowed !== true) return json({ error: 'Your daily AI request limit has been reached. Try again tomorrow or check your plan.' }, 429);
+    return null;
+  } catch {
+    return json({ error: 'Could not verify your AI usage allowance.' }, 503);
+  }
+}
