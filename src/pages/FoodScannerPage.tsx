@@ -28,19 +28,55 @@ export function FoodScannerPage() {
   const [error, setError] = useState('');
   const [items, setItems] = useState<ScannedItem[]>([]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/jpeg') {
-      setMimeType(file.type);
+    setError('');
+    setItems([]);
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Choose a JPEG, PNG, or WebP image.');
+      return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      setPreviewUrl(String(reader.result));
-      setItems([]);
-      setError('');
-    };
-    reader.readAsDataURL(file);
+    if (file.size > 12 * 1024 * 1024) {
+      setError('The original photo is too large. Choose an image under 12 MB.');
+      return;
+    }
+
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxDimension = 1600;
+      const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Image processing is unavailable.');
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+
+      const compressed = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, 'image/jpeg', 0.82);
+      });
+      if (!compressed || compressed.size >= file.size) {
+        setError('The processed image was not smaller than the original, so it was not uploaded. Choose a different or smaller photo.');
+        setPreviewUrl(null);
+        return;
+      }
+      if (compressed.size > 3.2 * 1024 * 1024) {
+        setError('The compressed image is still too large. Choose a smaller photo.');
+        setPreviewUrl(null);
+        return;
+      }
+
+      setMimeType('image/jpeg');
+      const reader = new FileReader();
+      reader.onload = () => setPreviewUrl(String(reader.result));
+      reader.onerror = () => setError('Could not read the processed image.');
+      reader.readAsDataURL(compressed);
+    } catch {
+      setError('Could not safely process this image. Please choose another photo.');
+      setPreviewUrl(null);
+    }
   };
 
   const handleAnalyze = async () => {
