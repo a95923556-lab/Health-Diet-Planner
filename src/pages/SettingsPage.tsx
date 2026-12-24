@@ -6,9 +6,10 @@ import { Badge, Button, Card, ConfirmDialog } from '../components/UI';
 import { useAppState } from '../context/AppStateContext';
 import { useI18n } from '../i18n/I18nContext';
 import { useToast } from '../components/ToastContext';
+import { isSupabaseConfigured } from '../lib/supabase/client';
 
 export function SettingsPage() {
-  const { state, allUserAllergens, updatePreferences, resetDemoData, deleteAccountDemo } = useAppState();
+  const { state, allUserAllergens, updatePreferences, resetDemoData, deleteAccountDemo, signOutDemo } = useAppState();
   const { language, setLanguage } = useI18n();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -127,28 +128,48 @@ export function SettingsPage() {
 
         <Card className="p-6 space-y-3">
           <h2 className="font-display text-base font-bold text-[#192820]">Data & Account</h2>
-          <p className="text-xs text-[#58665E]">
-            Local demo session controls. In production, account deletion permanently removes records via server-side Supabase workflows.
-          </p>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                resetDemoData();
-                showToast('Demo data reset to defaults.');
-              }}
-            >
-              <RefreshCw className="h-3.5 w-3.5" /> Reset Demo Data
-            </Button>
-            <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
-              <Trash2 className="h-3.5 w-3.5" /> Delete Account (Demo)
-            </Button>
-          </div>
+          {isSupabaseConfigured ? (
+            <>
+              <p className="text-xs text-[#58665E]">
+                Your sign-in is managed by Supabase. Account deletion is not enabled until the server-side deletion workflow is implemented.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  signOutDemo();
+                  navigate('/');
+                }}
+              >
+                Sign Out
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="text-xs text-[#58665E]">
+                Local demo session controls. These actions only affect this browser and do not delete a real account.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    resetDemoData();
+                    showToast('Demo data reset to defaults.');
+                  }}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" /> Reset Demo Data
+                </Button>
+                <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
+                  <Trash2 className="h-3.5 w-3.5" /> Delete Account (Demo)
+                </Button>
+              </div>
+            </>
+          )}
         </Card>
       </div>
 
-      <ConfirmDialog
+      {!isSupabaseConfigured && <ConfirmDialog
         open={deleteOpen}
         danger
         title="Delete local demo account?"
@@ -160,7 +181,7 @@ export function SettingsPage() {
           setDeleteOpen(false);
           navigate('/');
         }}
-      />
+      />}
     </AppShell>
   );
 }
