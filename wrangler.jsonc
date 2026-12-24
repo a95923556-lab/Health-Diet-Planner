@@ -29,6 +29,8 @@
     "ENVIRONMENT": "production",
     "AI_MODEL_CHAT": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "AI_MODEL_RECIPE": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "AI_MODEL_VISION": "@cf/meta/llama-3.2-11b-vision-instruct"
+    "AI_MODEL_VISION": "@cf/meta/llama-3.2-11b-vision-instruct",
+    "SUPABASE_URL": "https://vjuqjbhedzuhdfjdxojo.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_zsAWqzhaoerEoAXt9zDEPg_xcL9s6VM"
   }
 }
