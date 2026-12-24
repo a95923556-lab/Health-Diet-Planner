@@ -4,6 +4,7 @@ import {
   isResponse,
   json,
   loadUserAllergens,
+  mergeAllergens,
   PagesEnv,
   readJson,
 } from '../../_shared/runtime';
@@ -18,8 +19,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
   if (!message || message.length > 2000) return json({ error: 'Message must be between 1 and 2,000 characters.' }, 400);
   if (!env.AI) return json({ error: 'AI service is not configured yet.' }, 503);
 
-  const allergens = await loadUserAllergens(user, request, env);
-  if (isResponse(allergens)) return allergens;
+  const savedAllergens = await loadUserAllergens(user, request, env);
+  if (isResponse(savedAllergens)) return savedAllergens;
+  const allergens = mergeAllergens(savedAllergens, body.allergens);
 
   const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
   const safeHistory = history.flatMap((item) => {
@@ -63,7 +65,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
     return json({
       reply,
       modelUsed: env.AI_MODEL_CHAT || '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-      thinkingUsed: Boolean(body.deepThinking),
+      thinkingUsed: false,
       safetyBanner: safety,
     });
   } catch {
