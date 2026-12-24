@@ -274,33 +274,132 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       if (!active) return;
       const user = session?.user;
       if (!user || !user.email_confirmed_at) {
-        setState((prev) => ({ ...prev, isAuthenticated: false, authInitialized: true, role: 'guest', userName: '', userEmail: '' }));
+        setState((prev) => ({
+          ...prev,
+          isAuthenticated: false,
+          authInitialized: true,
+          role: 'guest',
+          userName: '',
+          userEmail: '',
+        }));
         return;
       }
 
-      // The database profile is authoritative for privileged roles; user metadata is never trusted for roles.
+      // User role and health data are loaded from RLS-protected database rows, never from browser metadata.
+      const [profileResult, healthResult, preferencesResult, allergensResult, restrictionsResult, safetyResult] = await Promise.all([
+        supabase.from('profiles').select('role, full_name').eq('id', user.id).maybeSingle(),
+        supabase.from('health_profiles').select('*').eq('user_id', user.id).maybeSingle(),
+        supabase.from('user_preferences').select('*').eq('user_id', user.id).maybeSingle(),
+        supabase.from('user_allergens').select('custom_label, allergens(code)').eq('user_id', user.id),
+        supabase.from('user_dietary_restrictions').select('dietary_restrictions(code)').eq('user_id', user.id),
+        supabase.from('safety_disclosures').select('*').eq('user_id', user.id).maybeSingle(),
+      ]);
+      if (!active) return;
+
+      const allowedRoles = ['user', 'nutritionist', 'admin'] as const;
+      const rawRole = profileResult.data?.role;
+      const profileRole = allowedRoles.includes(rawRole) ? rawRole : 'user';
+      const profileName = profileResult.data?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || '';
+      const now = new Date().toISOString();
+
+      const savedAllergens = (allergensResult.data || []).flatMap((row) =>
+        row.allergens?.code ? [row.allergens.code] : []
+      );
+      const customAllergens = (allergensResult.data || [])
+        .flatMap((row) => typeof row.custom_label === 'string' ? row.custom_label.split(',').map((value) => value.trim()).filter(Boolean) : []);
+      const savedRestrictions = (restrictionsResult.data || []).flatMap((row) =>
+        row.dietary_restrictions?.code ? [row.dietary_restrictions.code] : []
+      );
+
       setState((prev) => ({
         ...prev,
         isAuthenticated: true,
         authInitialized: true,
-        role: 'user',
-        userName: user.user_metadata?.full_name || user.email?.split('@')[0] || '',
-        userEmail: user.email || '',
-      }));
-
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role, full_name')
-        .eq('id', user.id)
-        .maybeSingle();
-      if (!active || !profile) return;
-
-      const allowedRoles = ['user', 'nutritionist', 'admin'] as const;
-      const profileRole = allowedRoles.includes(profile.role) ? profile.role : 'user';
-      setState((prev) => ({
-        ...prev,
         role: profileRole,
-        userName: profile.full_name || prev.userName,
+        userName: profileName,
+        userEmail: user.email || '',
+        healthProfile: healthResult.data
+          ? { ...prev.healthProfile, ...healthResult.data, user_id: user.id }
+          : {
+              ...prev.healthProfile,
+              user_id: user.id,
+              birth_year: 0,
+              sex_for_calc: 'prefer_not_to_say',
+              height_cm: 0,
+              current_weight_kg: 0,
+              target_weight_kg: null,
+              activity_level: 'moderate',
+              goal_type: 'maintain',
+              target_pace_kg_per_week: null,
+              region_code: 'PK',
+              cuisine_preferences: [],
+              cooking_time_limit_min: 30,
+              budget_level: 'moderate',
+              meals_per_day: 3,
+              onboarding_completed: false,
+              is_adult_confirmed: false,
+              safety_flagged: false,
+              safety_flag_reasons: [],
+              updated_at: now,
+            },
+        preferences: preferencesResult.data
+          ? { ...prev.preferences, ...preferencesResult.data, user_id: user.id }
+          : {
+              ...prev.preferences,
+              user_id: user.id,
+              language: 'en',
+              unit_system: 'metric',
+              energy_unit: 'kcal',
+              hide_calorie_numbers: false,
+              hide_weight_tracking: false,
+              hydration_target_ml: 2200,
+              week_start_day: 'monday',
+              notifications_enabled: true,
+              meal_reminders_enabled: true,
+              hydration_reminders_enabled: true,
+              updated_at: now,
+            },
+        allergens: savedAllergens,
+        customAllergens,
+        dietaryRestrictions: savedRestrictions,
+        safetyDisclosure: safetyResult.data
+          ? { ...prev.safetyDisclosure, ...safetyResult.data, user_id: user.id }
+          : {
+              ...prev.safetyDisclosure,
+              user_id: user.id,
+              is_pregnant_or_nursing: false,
+              has_eating_disorder_history: false,
+              has_severe_chronic_condition: false,
+              takes_blood_sugar_or_bp_meds: false,
+              notes: '',
+              acknowledged_at: '',
+            },
+        activePlan: {
+          ...prev.activePlan,
+          user_id: user.id,
+          title: 'No plan created yet',
+          target_calories_kcal: 0,
+          target_protein_g: 0,
+          target_carbs_g: 0,
+          target_fat_g: 0,
+          target_fiber_g: 0,
+          days: [],
+          status: 'draft',
+          summary_note: 'Complete your profile to start building a plan.',
+          updated_at: now,
+        },
+        diaryEntries: [],
+        waterLogs: [],
+        habits: [],
+        habitLogs: [],
+        weightEntries: [],
+        groceryItems: [],
+        pantryItems: [],
+        aiMessages: [],
+        notifications: [],
+        consultationRequests: [],
+        planReviews: [],
+        supportTickets: [],
       }));
     };
 
