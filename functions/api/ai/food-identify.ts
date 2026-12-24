@@ -1,6 +1,7 @@
 import {
   aiText,
   authenticate,
+  consumeAiQuota,
   isResponse,
   json,
   loadUserAllergens,
@@ -40,6 +41,10 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
   if (isResponse(savedAllergens)) return savedAllergens;
   const allergens = mergeAllergens(savedAllergens, body.allergens);
 
+  const model = env.AI_MODEL_VISION || '@cf/meta/llama-3.2-11b-vision-instruct';
+  const quotaError = await consumeAiQuota(request, env, 'food-identify', model);
+  if (quotaError) return quotaError;
+
   let tempKey: string | undefined;
   try {
     const binary = atob(match[2]);
@@ -66,7 +71,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
       'Never claim the image proves an item is allergen-free. Mention cross-contact and hidden ingredient limitations.',
     ].join(' ');
 
-    const result = await env.AI.run(env.AI_MODEL_VISION || '@cf/meta/llama-3.2-11b-vision-instruct', {
+    const result = await env.AI.run(model, {
       messages: [{
         role: 'user',
         content: [
@@ -101,7 +106,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
         allergen_warnings: Array.isArray(item.allergen_warnings) ? item.allergen_warnings.filter((v): v is string => typeof v === 'string').slice(0, 8) : [],
       }];
     });
-    return json({ result: { items }, modelUsed: env.AI_MODEL_VISION || '@cf/meta/llama-3.2-11b-vision-instruct' });
+    return json({ result: { items }, modelUsed: model });
   } catch {
     return json({ error: 'The food scanner is temporarily unavailable. Please try again shortly.' }, 502);
   } finally {
