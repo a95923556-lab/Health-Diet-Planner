@@ -1,6 +1,7 @@
 import {
   aiText,
   authenticate,
+  consumeAiQuota,
   isResponse,
   json,
   loadUserAllergens,
@@ -45,8 +46,12 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
     `Respond in ${language}.`,
   ].join(' ');
 
+  const model = env.AI_MODEL_CHAT || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+  const quotaError = await consumeAiQuota(request, env, 'chat', model);
+  if (quotaError) return quotaError;
+
   try {
-    const result = await env.AI.run(env.AI_MODEL_CHAT || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+    const result = await env.AI.run(model, {
       messages: [
         { role: 'system', content: system },
         ...safeHistory,
@@ -64,7 +69,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
 
     return json({
       reply,
-      modelUsed: env.AI_MODEL_CHAT || '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+      modelUsed: model,
       thinkingUsed: false,
       safetyBanner: safety,
     });
