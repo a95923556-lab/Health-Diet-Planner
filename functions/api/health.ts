@@ -3,6 +3,7 @@ interface R2BucketBinding {
 }
 
 interface PagesEnv {
+  AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> };
   R2_PUBLIC?: R2BucketBinding;
   R2_PRIVATE?: R2BucketBinding;
   R2_AI_TEMP?: R2BucketBinding;
@@ -15,6 +16,7 @@ interface PagesContext {
 
 export function onRequestGet({ env }: PagesContext): Response {
   const bindings = {
+    ai: Boolean(env.AI),
     public: Boolean(env.R2_PUBLIC),
     private: Boolean(env.R2_PRIVATE),
     aiTemp: Boolean(env.R2_AI_TEMP),
