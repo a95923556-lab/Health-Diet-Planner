@@ -11,6 +11,7 @@ import { calculateNutritionTargets } from '../lib/nutrition/calculations';
 import { checkAdultEligibility, evaluateSafetyDisclosures } from '../lib/validation/safety';
 import { formatEnergy, formatFluid } from '../lib/units/conversions';
 import type { ActivityLevel, GoalType } from '../types/schema';
+import { getSupabaseClient } from '../lib/supabase/client';
 
 const STEPS = [
   'Goal',
@@ -31,6 +32,8 @@ export function OnboardingPage() {
   const navigate = useNavigate();
 
   const [step, setStep] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [goalType, setGoalType] = useState<GoalType>(state.healthProfile.goal_type);
   const [birthYear, setBirthYear] = useState(state.healthProfile.birth_year);
   const [sexForCalc, setSexForCalc] = useState(state.healthProfile.sex_for_calc);
@@ -75,31 +78,160 @@ export function OnboardingPage() {
     setCustomAllergenInput('');
   };
 
-  const handleFinish = () => {
-    updateHealthProfile({
-      goal_type: goalType,
-      birth_year: birthYear,
-      sex_for_calc: sexForCalc,
-      height_cm: heightCm,
-      current_weight_kg: weightKg,
-      activity_level: activityLevel,
-      cuisine_preferences: cuisines,
-      cooking_time_limit_min: cookTime,
-      onboarding_completed: true,
-      is_adult_confirmed: adultCheck.isAdult,
-      safety_flagged: safetyCheck.flagged,
-      safety_flag_reasons: safetyCheck.reasons,
-    });
-    updatePreferences({
-      unit_system: unitSystem,
-      energy_unit: energyUnit,
-      hydration_target_ml: targets.hydrationTargetMl,
-      language,
-      hide_calorie_numbers: safetyCheck.flagged || state.preferences.hide_calorie_numbers,
-    });
-    setAllergensAndRestrictions(selectedAllergens, customAllergens, restrictions);
-    updateSafetyDisclosure({ ...disclosures, acknowledged_at: new Date().toISOString() });
-    navigate('/app');
+  const handleFinish = async () => {
+    setSaveError('');
+    if (!adultCheck.isAdult) {
+      setSaveError('Automated meal planning is limited to adults aged 18 and older.');
+      return;
+    }
+    if (!Number.isFinite(heightCm) || heightCm < 90 || heightCm > 250 || !Number.isFinite(weightKg) || weightKg < 25 || weightKg > 350) {
+      setSaveError('Please enter a valid height (90–250 cm) and weight (25–350 kg).');
+      setStep(2);
+      return;
+    }
+
+    const userId = state.healthProfile.user_id;
+    const supabase = getSupabaseClient();
+    setSaving(true);
+    try {
+      if (supabase) {
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError || !user) {
+          navigate('/auth');
+          return;
+        }
+
+        const now = new Date().toISOString();
+        const healthPayload = {
+          user_id: user.id,
+          birth_year: birthYear,
+          sex_for_calc: sexForCalc,
+          height_cm: heightCm,
+          current_weight_kg: weightKg,
+          target_weight_kg: state.healthProfile.target_weight_kg,
+          activity_level: activityLevel,
+          goal_type: goalType,
+          target_pace_kg_per_week: state.healthProfile.target_pace_kg_per_week,
+          region_code: state.healthProfile.region_code || 'PK',
+          cuisine_preferences: cuisines,
+          cooking_time_limit_min: cookTime,
+          budget_level: state.healthProfile.budget_level || 'moderate',
+          meals_per_day: state.healthProfile.meals_per_day || 3,
+          onboarding_completed: true,
+          is_adult_confirmed: true,
+          safety_flagged: safetyCheck.flagged,
+          safety_flag_reasons: safetyCheck.reasons,
+          updated_at: now,
+        };
+        const preferencesPayload = {
+          user_id: user.id,
+          language,
+          unit_system: unitSystem,
+          energy_unit: energyUnit,
+          hide_calorie_numbers: safetyCheck.flagged || state.preferences.hide_calorie_numbers,
+          hide_weight_tracking: state.preferences.hide_weight_tracking,
+          hydration_target_ml: targets.hydrationTargetMl,
+          week_start_day: state.preferences.week_start_day || 'monday',
+          notifications_enabled: state.preferences.notifications_enabled,
+          meal_reminders_enabled: state.preferences.meal_reminders_enabled,
+          hydration_reminders_enabled: state.preferences.hydration_reminders_enabled,
+          updated_at: now,
+        };
+        const safetyPayload = {
+          user_id: user.id,
+          ...disclosures,
+          notes: state.safetyDisclosure.notes || '',
+          acknowledged_at: now,
+        };
+
+        const [healthResult, preferencesResult, safetyResult] = await Promise.all([
+          supabase.from('health_profiles').upsert(healthPayload),
+          supabase.from('user_preferences').upsert(preferencesPayload),
+          supabase.from('safety_disclosures').upsert(safetyPayload),
+        ]);
+        if (healthResult.error) throw healthResult.error;
+        if (preferencesResult.error) throw preferencesResult.error;
+        if (safetyResult.error) throw safetyResult.error;
+
+        const { data: allergenRows, error: allergenLookupError } = await supabase
+          .from('allergens').select('id, code').in('code', [...new Set([...selectedAllergens, ...(customAllergens.length ? ['other_custom'] : [])])]);
+        if (allergenLookupError) throw allergenLookupError;
+        const allergenMap = new Map((allergenRows || []).map((row) => [row.code, row.id]));
+        const missingAllergens = selectedAllergens.filter((code) => !allergenMap.has(code));
+        if (missingAllergens.length) throw new Error('Some selected allergens are not available. Please refresh and try again.');
+
+        const allergenInserts = selectedAllergens.map((code) => ({
+          user_id: user.id,
+          allergen_id: allergenMap.get(code),
+          severity: 'allergy',
+        }));
+        if (customAllergens.length && allergenMap.has('other_custom')) {
+          allergenInserts.push({
+            user_id: user.id,
+            allergen_id: allergenMap.get('other_custom'),
+            severity: 'avoid',
+            custom_label: customAllergens.join(', ').slice(0, 500),
+          } as typeof allergenInserts[number]);
+        }
+        const { error: deleteAllergensError } = await supabase.from('user_allergens').delete().eq('user_id', user.id);
+        if (deleteAllergensError) throw deleteAllergensError;
+        if (allergenInserts.length) {
+          const { error } = await supabase.from('user_allergens').insert(allergenInserts);
+          if (error) throw error;
+        }
+
+        const { data: restrictionRows, error: restrictionLookupError } = await supabase
+          .from('dietary_restrictions').select('id, code').in('code', restrictions);
+        if (restrictionLookupError) throw restrictionLookupError;
+        const restrictionMap = new Map((restrictionRows || []).map((row) => [row.code, row.id]));
+        const missingRestrictions = restrictions.filter((code) => !restrictionMap.has(code));
+        if (missingRestrictions.length) throw new Error('Some selected dietary preferences are not available. Please refresh and try again.');
+        const restrictionInserts = restrictions.map((code) => ({
+          user_id: user.id,
+          restriction_id: restrictionMap.get(code),
+        }));
+        const { error: deleteRestrictionsError } = await supabase.from('user_dietary_restrictions').delete().eq('user_id', user.id);
+        if (deleteRestrictionsError) throw deleteRestrictionsError;
+        if (restrictionInserts.length) {
+          const { error } = await supabase.from('user_dietary_restrictions').insert(restrictionInserts);
+          if (error) throw error;
+        }
+
+        updateHealthProfile({ ...healthPayload, user_id: user.id });
+        updatePreferences(preferencesPayload);
+        updateSafetyDisclosure(safetyPayload);
+      } else {
+        updateHealthProfile({
+          goal_type: goalType,
+          birth_year: birthYear,
+          sex_for_calc: sexForCalc,
+          height_cm: heightCm,
+          current_weight_kg: weightKg,
+          activity_level: activityLevel,
+          cuisine_preferences: cuisines,
+          cooking_time_limit_min: cookTime,
+          onboarding_completed: true,
+          is_adult_confirmed: adultCheck.isAdult,
+          safety_flagged: safetyCheck.flagged,
+          safety_flag_reasons: safetyCheck.reasons,
+        });
+        updatePreferences({
+          unit_system: unitSystem,
+          energy_unit: energyUnit,
+          hydration_target_ml: targets.hydrationTargetMl,
+          language,
+          hide_calorie_numbers: safetyCheck.flagged || state.preferences.hide_calorie_numbers,
+        });
+        updateSafetyDisclosure({ ...disclosures, acknowledged_at: new Date().toISOString() });
+      }
+
+      setAllergensAndRestrictions(selectedAllergens, customAllergens, restrictions);
+      navigate('/app');
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Could not save your profile. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -513,6 +645,7 @@ export function OnboardingPage() {
             </div>
           )}
 
+          {saveError && <Alert tone="error" title="Profile not saved">{saveError}</Alert>}
           <div className="flex items-center justify-between pt-4 border-t border-[#E1E9E3]">
             <Button
               variant="outline"
@@ -531,7 +664,7 @@ export function OnboardingPage() {
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </Button>
             ) : (
-              <Button onClick={handleFinish}>Save & Open Dashboard</Button>
+              <Button onClick={handleFinish} disabled={saving}>{saving ? 'Saving securely…' : 'Save & Open Dashboard'}</Button>
             )}
           </div>
         </Card>
