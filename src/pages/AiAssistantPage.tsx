@@ -4,6 +4,7 @@ import { AppShell } from '../components/LayoutShells';
 import { Alert, Badge, Button, Card } from '../components/UI';
 import { useAppState } from '../context/AppStateContext';
 import { useI18n } from '../i18n/I18nContext';
+import { getAuthenticatedHeaders } from '../lib/api/authHeaders';
 
 const QUICK_PROMPTS = [
   'High-fiber South Asian breakfast ideas without peanuts',
@@ -29,7 +30,7 @@ export function AiAssistantPage() {
     try {
       const resp = await fetch('/api/ai/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await getAuthenticatedHeaders(),
         body: JSON.stringify({
           message: clean,
           history: state.aiMessages.map((m) => ({ role: m.role, content: m.content })),
