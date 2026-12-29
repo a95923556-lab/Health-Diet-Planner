@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-react';
 import { AdminShell } from '../components/LayoutShells';
@@ -74,11 +74,7 @@ export function AdminRecipesPage() {
   const [saving, setSaving] = useState(false);
   const client = getSupabaseClient();
 
-  const recipes = useMemo(() => {
-    const byId = new Map<string, Recipe>();
-    [...state.recipes, ...cloudRecipes].forEach((recipe) => byId.set(recipe.id, recipe));
-    return [...byId.values()].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
-  }, [state.recipes, cloudRecipes]);
+  const recipes = cloudRecipes;
 
   useEffect(() => {
     if (!selectedId) return;
