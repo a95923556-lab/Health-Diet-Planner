@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { AppShell } from '../components/LayoutShells';
+import { FoodVisual } from '../components/FoodVisual';
 import { Badge, Button, Card } from '../components/UI';
 import { useAppState } from '../context/AppStateContext';
 import { useToast } from '../components/ToastContext';
@@ -122,9 +123,13 @@ export function GroceryListPage() {
             {CATEGORIES.map((category) => {
               const group = state.groceryItems.filter((g) => g.category === category);
               if (group.length === 0) return null;
+              const categoryTheme = category === 'Produce' ? 'salad' : category === 'Proteins' ? 'salmon' : category === 'Grains & Legumes' ? 'dal' : category === 'Dairy & Alternatives' ? 'yogurt' : 'rice';
               return (
                 <Card key={category} className="p-4 space-y-2.5">
-                  <h2 className="font-display text-sm font-bold text-[#192820]">{category}</h2>
+                  <div className="flex items-center gap-3">
+                    <FoodVisual theme={categoryTheme} className="h-14 w-14 rounded-lg shrink-0" alt={category} />
+                    <h2 className="font-display text-sm font-bold text-[#192820]">{category}</h2>
+                  </div>
                   <ul className="space-y-2">
                     {group.map((item) => (
                       <li key={item.id} className="flex items-center gap-3 rounded-xl border border-[#E1E9E3] p-2.5">
