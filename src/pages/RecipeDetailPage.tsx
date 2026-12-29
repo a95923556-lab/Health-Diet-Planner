@@ -61,7 +61,7 @@ export function RecipeDetailPage() {
         <Card className="overflow-hidden">
           <div className="grid md:grid-cols-12">
             <div className="md:col-span-5">
-              <FoodVisual theme={recipe.visual_theme} className="h-64 md:h-full w-full" alt={recipe.title} />
+              <FoodVisual theme={recipe.visual_theme} imageSrc={recipe.id === 'rec-645' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qx0rxutyswhl384qc8th' : undefined} className="h-64 md:h-full w-full" alt={recipe.title} />
             </div>
             <div className="md:col-span-7 p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
