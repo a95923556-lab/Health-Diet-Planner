@@ -20,6 +20,7 @@ import {
   MessageSquare,
   MoreHorizontal,
   Settings,
+  Shield,
   ShoppingBasket,
   Sliders,
   Sparkles,
