@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, Bookmark, Clock, Plus, ShoppingBasket } from 'lucide-react';
 import { PublicFooter, PublicHeader } from '../components/LayoutShells';
@@ -10,15 +10,22 @@ import { useI18n } from '../i18n/I18nContext';
 import { scaleRecipeNutrition } from '../lib/nutrition/calculations';
 import { findAllergenConflicts } from '../lib/validation/safety';
 import { getTodayIso } from '../data/seedData';
+import { useCatalogRecipes } from '../lib/recipeCatalog';
 
 export function RecipeDetailPage() {
   const { recipeId } = useParams();
   const { state, allUserAllergens, toggleSavedRecipe, addDiaryEntry, addGroceryItem } = useAppState();
   const { showToast } = useToast();
   const { language } = useI18n();
+  const { recipes: catalogRecipes, loading: catalogLoading } = useCatalogRecipes();
 
-  const recipe = state.recipes.find((r) => r.id === recipeId);
+  const recipe = [...state.recipes, ...catalogRecipes].find((r) => r.id === recipeId);
   const [servings, setServings] = useState(recipe?.servings ?? 2);
+  useEffect(() => { if (recipe) setServings(recipe.servings); }, [recipe?.id]);
+
+  if (!recipe && catalogLoading) {
+    return <div className="min-h-screen grid place-items-center text-sm text-[#58665E]">Loading recipe…</div>;
+  }
 
   if (!recipe) {
     return (
@@ -61,7 +68,7 @@ export function RecipeDetailPage() {
         <Card className="overflow-hidden">
           <div className="grid md:grid-cols-12">
             <div className="md:col-span-5">
-              <FoodVisual theme={recipe.visual_theme} imageSrc={recipe.id === 'rec-644' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qaqukcjy6fvzpzxqowdu' : recipe.id === 'rec-645' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qx0rxutyswhl384qc8th' : undefined} className="h-64 md:h-full w-full" alt={recipe.title} />
+              <FoodVisual theme={recipe.visual_theme} imageSrc={recipe.image_url || (recipe.id === 'rec-644' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qaqukcjy6fvzpzxqowdu' : recipe.id === 'rec-645' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qx0rxutyswhl384qc8th' : undefined)} className="h-64 md:h-full w-full" alt={recipe.title} />
             </div>
             <div className="md:col-span-7 p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
