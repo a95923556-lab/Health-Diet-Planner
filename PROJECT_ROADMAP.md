@@ -31,8 +31,9 @@
 ## Catalog and professional workflows
 - [x] Seed allergen, dietary restriction and nutrition-source references.
 - [ ] Populate food/recipe catalogs from reviewed attributable data and verified allergen mappings.
+- [x] Add secure Admin Recipe Management: create/edit, draft/publish, ingredients, steps, tags, allergens and nutrition estimates; public pages load published database recipes.
 - [ ] Complete nutritionist verification, consultation assignment and plan review.
-- [ ] Bootstrap first admin role via a controlled owner process.
+- [x] Bootstrap first admin role via a controlled owner process (owner account role verified in Supabase).
 
 ## Billing and product QA
 - [x] Keep checkout explicitly disabled until Stripe is configured.
