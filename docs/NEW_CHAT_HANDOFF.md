@@ -77,3 +77,8 @@
 - Food Database rows now include category-matched thumbnails.
 - Nutritionist avatars intentionally remain initials until verified, consented headshots are available; stock portraits must not be presented as actual practitioners.
 - Still requires owner visual check on production desktop/mobile and confirmation that external Unsplash image requests load in target regions.
+
+
+## Recipe image update — 2026-12-29
+- Added a recipe-specific berry-and-chia protein oatmeal photograph for `rec-644` on the Recipes listing and recipe detail page; `rec-645` chicken wrap image mapping is preserved.
+- Automated checks and deployment status are pending verification; owner visual acceptance remains pending.
