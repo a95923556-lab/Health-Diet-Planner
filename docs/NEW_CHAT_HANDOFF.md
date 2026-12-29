@@ -60,7 +60,7 @@
 5. Food/recipe catalogs are not yet populated with reviewed, attributable production records. Do not label demo nutrition values as verified.
 6. General public/private media upload and owner-authorized retrieval are not complete; only short-lived AI scanner storage exists.
 7. Stripe checkout/webhooks remain disabled until provider keys, price IDs, webhook secret and test-mode validation are configured.
-8. Admin bootstrap and complete nutritionist verification/assignment workflows remain incomplete.
+8. Admin Console routes and owner role exist. Admin recipe create/edit/draft/publish/delete is implemented with Supabase RLS and atomic save RPC; nutritionist verification/assignment workflows remain incomplete.
 9. Manual owner acceptance remains pending: open `/api/health`, sign up, verify email, sign in, complete onboarding, confirm allergen persistence, test AI endpoints and sign out.
 
 ## Next actions
@@ -82,3 +82,11 @@
 ## Recipe image update — 2026-12-29
 - Added a recipe-specific berry-and-chia protein oatmeal photograph for `rec-644` on the Recipes listing and recipe detail page; `rec-645` chicken wrap image mapping is preserved.
 - Automated checks and deployment status are pending verification; owner visual acceptance remains pending.
+
+
+## Admin recipe management — 2026-12-29
+- Added protected `/admin/recipes` page, linked from Admin Console → Content & Catalog → Manage Recipes.
+- Admins can create/edit recipes, save drafts, publish, archive by status (draft/published UI currently), and delete records; fields include title, description, cuisine, timings, servings, difficulty, ingredients, steps, tags, allergen codes, nutrition estimates, visual theme and optional image URL.
+- Added Supabase migration `0008_recipe_catalog_admin_crud.sql`: recipe image/theme columns, admin-only child-record policies and transactional `admin_save_recipe(jsonb)` RPC. The RPC uses invoker security and verifies `private.is_admin()`; no service-role key is exposed.
+- Public Recipes listing and detail now load database-published recipes in addition to existing seed content; draft visibility remains governed by RLS.
+- Live schema and policies verified after migration. GitHub CI and Pages deployment for the latest commit are pending; admin end-to-end save/publish test still requires owner acceptance.
