@@ -42,6 +42,7 @@
 
 
 ## Visual quality
+- [x] Add recipe-specific berry-and-chia protein oat bowl image on listing and detail views (`rec-644`); pending live visual acceptance.
 - [x] Add professional food photography to shared meal/recipe visuals with graceful SVG fallback and lazy loading.
 - [x] Add category-based food thumbnails to Food Database and imagery to AI-generated recipe drafts.
 - [ ] Owner visual acceptance of image rendering and crop quality on desktop/mobile.
