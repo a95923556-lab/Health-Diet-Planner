@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Plus, ShoppingBasket } from 'lucide-react';
 import { AppShell } from '../components/LayoutShells';
+import { FoodVisual } from '../components/FoodVisual';
 import { Badge, Button, Card } from '../components/UI';
 import { useAppState } from '../context/AppStateContext';
 import { useToast } from '../components/ToastContext';
@@ -88,6 +89,7 @@ export function MealPlannerPage() {
                       >
                         {meal.is_completed && <Check className="h-3 w-3" />}
                       </button>
+                      <FoodVisual theme={meal.visual_theme} className="h-14 w-14 shrink-0 rounded-lg" alt={meal.title} />
                       <Link to={`/app/meal-planner/meal/${meal.id}`} className="min-w-0 flex-1">
                         <p className="text-[11px] font-semibold uppercase tracking-wide text-[#176B4D]">
                           {meal.slot}
