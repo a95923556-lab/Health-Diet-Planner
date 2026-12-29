@@ -108,7 +108,7 @@ export function RecipesPage() {
               return (
                 <Card key={r.id} className="overflow-hidden flex flex-col">
                   <Link to={`/recipes/${r.id}`}>
-                    <FoodVisual theme={r.visual_theme} imageSrc={r.id === 'rec-645' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qx0rxutyswhl384qc8th' : undefined} className="h-44 w-full" alt={r.title} />
+                    <FoodVisual theme={r.visual_theme} imageSrc={r.id === 'rec-644' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qaqukcjy6fvzpzxqowdu' : r.id === 'rec-645' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qx0rxutyswhl384qc8th' : undefined} className="h-44 w-full" alt={r.title} />
                   </Link>
                   <div className="p-5 flex-1 flex flex-col gap-2.5">
                     <div className="flex items-center justify-between text-xs text-[#58665E]">
