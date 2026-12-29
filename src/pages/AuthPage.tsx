@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, Button, Card } from '../components/UI';
 import { BrandWordmark } from '../components/BrandMark';
+import { FoodVisual } from '../components/FoodVisual';
 import { LanguageToggleButton } from '../components/LayoutShells';
 import { useAppState } from '../context/AppStateContext';
 import { useToast } from '../components/ToastContext';
@@ -124,6 +125,7 @@ export function AuthPage() {
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-md space-y-5">
           <Card className="p-6 sm:p-8">
+            <FoodVisual theme="salad" className="mb-5 h-32 w-full rounded-xl" alt="Fresh balanced meal with colorful vegetables" />
             <h1 className="font-display text-2xl font-bold text-[#192820]">
               {mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Reset password'}
             </h1>
