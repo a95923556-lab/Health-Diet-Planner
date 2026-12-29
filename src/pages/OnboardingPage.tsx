@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Plus, ShieldAlert } from 'lucide-react';
 import { BrandWordmark } from '../components/BrandMark';
+import { FoodVisual } from '../components/FoodVisual';
 import { LanguageToggleButton } from '../components/LayoutShells';
 import { Alert, Badge, Button, Card } from '../components/UI';
 import { ALLERGENS, DIETARY_RESTRICTIONS } from '../data/seedData';
@@ -263,6 +264,7 @@ export function OnboardingPage() {
         <Card className="p-6 sm:p-8 space-y-6">
           {step === 0 && (
             <div className="space-y-4">
+              <FoodVisual theme="bowl" className="h-40 w-full rounded-xl" alt="Balanced healthy meal bowl" />
               <h1 className="font-display text-2xl font-bold text-[#192820]">What is your primary focus?</h1>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {[
