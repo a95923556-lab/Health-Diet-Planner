@@ -36,6 +36,7 @@ import { NutritionistWorkspacePage } from './pages/NutritionistWorkspacePage';
 import { AdminOverviewPage } from './pages/AdminOverviewPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
 import { AdminCatalogPage } from './pages/AdminCatalogPage';
+import { AdminRecipesPage } from './pages/AdminRecipesPage';
 import { AdminAiAnalyticsPage } from './pages/AdminAiAnalyticsPage';
 import { PwaPage } from './pages/PwaPage';
 import { AdminSettingsPage } from './pages/AdminSettingsPage';
@@ -126,6 +127,7 @@ export default function App() {
                 <Route path="/admin" element={<RequireRole role="admin"><AdminOverviewPage /></RequireRole>} />
                 <Route path="/admin/users" element={<RequireRole role="admin"><AdminUsersPage /></RequireRole>} />
                 <Route path="/admin/catalog" element={<RequireRole role="admin"><AdminCatalogPage /></RequireRole>} />
+                <Route path="/admin/recipes" element={<RequireRole role="admin"><AdminRecipesPage /></RequireRole>} />
                 <Route path="/admin/ai-analytics" element={<RequireRole role="admin"><AdminAiAnalyticsPage /></RequireRole>} />
                 <Route path="/admin/settings" element={<RequireRole role="admin"><AdminSettingsPage /></RequireRole>} />
 
