@@ -69,3 +69,11 @@
 3. Persist meal plans, groceries, habits and AI conversation history.
 4. Populate reviewed nutrition catalogs and implement secure general media upload/retrieval.
 5. Implement Stripe only after owner config and validate all roles and data ownership.
+
+
+## Visual polish update — 2026-12-29
+- Updated shared `FoodVisual` to show theme-matched Unsplash food photography with lazy loading, async decoding and an SVG fallback.
+- This shared component covers landing featured meals/recipes, dashboard meal rows, diet-plan detail, meal detail/swap, recipe list/detail, plus the AI Recipe Creator draft preview.
+- Food Database rows now include category-matched thumbnails.
+- Nutritionist avatars intentionally remain initials until verified, consented headshots are available; stock portraits must not be presented as actual practitioners.
+- Still requires owner visual check on production desktop/mobile and confirmation that external Unsplash image requests load in target regions.

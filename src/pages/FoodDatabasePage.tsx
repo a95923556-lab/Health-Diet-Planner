@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Barcode, Plus, Search } from 'lucide-react';
 import { AppShell } from '../components/LayoutShells';
+import { FoodVisual } from '../components/FoodVisual';
 import { Alert, Badge, Button, Card, EmptyState } from '../components/UI';
 import { useAppState } from '../context/AppStateContext';
 import { useToast } from '../components/ToastContext';
@@ -23,6 +24,16 @@ export function FoodDatabasePage() {
         f.category.toLowerCase().includes(query.toLowerCase()) ||
         f.barcode?.includes(query.trim()))
   );
+
+  const foodVisualTheme = (category: string) => {
+    if (category.includes('Protein')) return 'salmon' as const;
+    if (category.includes('Legume')) return 'dal' as const;
+    if (category.includes('Grain')) return 'rice' as const;
+    if (category.includes('Dairy')) return 'yogurt' as const;
+    if (category.includes('Vegetable')) return 'salad' as const;
+    if (category.includes('Fruit') || category.includes('Nut')) return 'bowl' as const;
+    return 'stirfry' as const;
+  };
 
   const handleBarcodeLookup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,10 +155,15 @@ export function FoodDatabasePage() {
                   {items.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F6F8F6]/70">
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#192820]">{item.name}</p>
-                        <p className="text-xs text-[#58665E]">
-                          {item.category} · {item.default_serving_label}
-                        </p>
+                        <div className="flex items-center gap-3">
+                          <FoodVisual theme={foodVisualTheme(item.category)} className="h-12 w-12 rounded-lg shrink-0" alt={item.name} />
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#192820]">{item.name}</p>
+                            <p className="text-xs text-[#58665E]">
+                              {item.category} · {item.default_serving_label}
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         <Badge tone={item.source_badge === 'Verified' ? 'primary' : item.source_badge === 'Packaged' ? 'info' : 'neutral'}>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, ChefHat, Loader2, Sparkles } from 'lucide-react';
 import { AppShell } from '../components/LayoutShells';
+import { FoodVisual } from '../components/FoodVisual';
 import { Alert, Badge, Button, Card } from '../components/UI';
 import { useAppState } from '../context/AppStateContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -221,6 +222,7 @@ export function AiRecipeCreatorPage() {
                   <CheckCircle2 className="h-4 w-4" /> Save Recipe
                 </Button>
               </div>
+              <FoodVisual theme={draft.visual_theme} className="h-56 w-full rounded-xl" alt={draft.title} />
               <Alert tone="warning">{crossNote}</Alert>
               <div className="grid gap-4 sm:grid-cols-2 text-sm">
                 <div>

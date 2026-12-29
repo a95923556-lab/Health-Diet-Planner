@@ -43,3 +43,11 @@ Continue the existing Health Diet Planner on GitHub `main` and the connected Clo
 - Never expose service-role keys, Stripe secrets, or private keys.
 - Do not weaken RLS or test using real user health data.
 - Do not claim production completion until CI, Pages deployment, runtime health, owner auth, AI, and manual tests are independently verified.
+
+
+## Visual polish — 2026-12-29
+- [x] Replace abstract meal SVGs with theme-matched, responsive food photography across landing, dashboard, meal plan, meal swap, recipe list and recipe detail surfaces.
+- [x] Add food photography thumbnails to Food Database rows and generated AI recipe drafts.
+- [x] Keep a local SVG fallback for failed external image requests; lazy-load and asynchronously decode photography.
+- [ ] Verify image rendering on production desktop/mobile and check external image availability in the owner's browser.
+- Note: Nutritionist profile initials remain until verified, consented headshots are supplied; do not imply stock portraits are real professionals.

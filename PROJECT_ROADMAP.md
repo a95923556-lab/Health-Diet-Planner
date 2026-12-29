@@ -39,3 +39,10 @@
 - [ ] Implement Stripe checkout, signed webhooks, idempotency and entitlements.
 - [ ] Run full role isolation, data ownership, accessibility, responsive and PWA manual QA.
 - [ ] Owner acceptance and production health-data use remain pending until remaining cloud sync and manual tests are complete.
+
+
+## Visual quality
+- [x] Add professional food photography to shared meal/recipe visuals with graceful SVG fallback and lazy loading.
+- [x] Add category-based food thumbnails to Food Database and imagery to AI-generated recipe drafts.
+- [ ] Owner visual acceptance of image rendering and crop quality on desktop/mobile.
+- [ ] Replace nutritionist initials only when real, verified, consented profile photos are available.
