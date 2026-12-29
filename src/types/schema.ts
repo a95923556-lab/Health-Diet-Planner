@@ -195,6 +195,7 @@ export interface Recipe {
   difficulty: 'easy' | 'medium' | 'advanced';
   visual_theme: 'bowl' | 'salmon' | 'dal' | 'oatmeal' | 'salad' | 'wrap' | 'soup' | 'stirfry' | 'yogurt' | 'rice';
   image_asset_id?: string | null;
+  image_url?: string | null;
   status: 'published' | 'draft' | 'archived';
   is_ai_generated?: boolean;
   verified_by?: string;
