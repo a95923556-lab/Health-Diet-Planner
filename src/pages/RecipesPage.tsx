@@ -7,15 +7,18 @@ import { Badge, Button, Card, EmptyState } from '../components/UI';
 import { useAppState } from '../context/AppStateContext';
 import { useI18n } from '../i18n/I18nContext';
 import { findAllergenConflicts } from '../lib/validation/safety';
+import { useCatalogRecipes } from '../lib/recipeCatalog';
 
 export function RecipesPage() {
   const { state, allUserAllergens, toggleSavedRecipe } = useAppState();
   const { language } = useI18n();
+  const { recipes: catalogRecipes } = useCatalogRecipes();
   const [query, setQuery] = useState('');
   const [cuisine, setCuisine] = useState('All');
   const [onlySafe, setOnlySafe] = useState(false);
 
-  const published = state.recipes.filter((r) => r.status === 'published');
+  const recipeMap = new Map([...state.recipes, ...catalogRecipes].map((recipe) => [recipe.id, recipe]));
+  const published = [...recipeMap.values()].filter((r) => r.status === 'published');
   const cuisines = ['All', ...Array.from(new Set(published.map((r) => r.cuisine)))];
 
   const filtered = published.filter((r) => {
@@ -108,7 +111,7 @@ export function RecipesPage() {
               return (
                 <Card key={r.id} className="overflow-hidden flex flex-col">
                   <Link to={`/recipes/${r.id}`}>
-                    <FoodVisual theme={r.visual_theme} imageSrc={r.id === 'rec-644' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qaqukcjy6fvzpzxqowdu' : r.id === 'rec-645' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qx0rxutyswhl384qc8th' : undefined} className="h-44 w-full" alt={r.title} />
+                    <FoodVisual theme={r.visual_theme} imageSrc={r.image_url || (r.id === 'rec-644' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qaqukcjy6fvzpzxqowdu' : r.id === 'rec-645' ? 'https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/qx0rxutyswhl384qc8th' : undefined)} className="h-44 w-full" alt={r.title} />
                   </Link>
                   <div className="p-5 flex-1 flex flex-col gap-2.5">
                     <div className="flex items-center justify-between text-xs text-[#58665E]">
