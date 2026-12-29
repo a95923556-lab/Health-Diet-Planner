@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertTriangle, Search } from 'lucide-react';
 import { AdminShell } from '../components/LayoutShells';
 import { FoodVisual } from '../components/FoodVisual';
@@ -65,6 +66,7 @@ export function AdminCatalogPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <Link to="/admin/recipes"><Button variant="outline" size="sm">Manage Recipes</Button></Link>
             <Button variant="outline" size="sm" onClick={() => showToast('Preview mode active.', 'info')}>
               Preview Mode
             </Button>
