@@ -34,14 +34,16 @@ export function FoodVisual({
   theme = 'bowl',
   className = 'h-40 w-full',
   alt = 'Meal visual',
+  imageSrc: customImageSrc,
 }: {
   theme?: Recipe['visual_theme'];
   className?: string;
   alt?: string;
+  imageSrc?: string;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const c = THEME_CONFIG[theme] ?? THEME_CONFIG.bowl;
-  const imageSrc = PHOTO_BY_THEME[theme] ?? PHOTO_BY_THEME.bowl;
+  const imageSrc = customImageSrc ?? PHOTO_BY_THEME[theme] ?? PHOTO_BY_THEME.bowl;
 
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ backgroundColor: c.bg }}>
