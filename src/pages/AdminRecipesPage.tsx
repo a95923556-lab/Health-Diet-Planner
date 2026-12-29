@@ -82,7 +82,7 @@ export function AdminRecipesPage() {
     if (selected) setDraft(draftFromRecipe(selected));
   }, [selectedId]);
 
-  const update = (key: keyof Draft, value: string) => setDraft((current) => ({ ...current, [key]: value }));
+  const update = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }));
 
   const startNew = () => {
     setSelectedId('');
@@ -227,7 +227,7 @@ export function AdminRecipesPage() {
               <label><span className={labelClass}>Prep (min)</span><input type="number" min="0" className={inputClass} value={draft.prep} onChange={(e) => update('prep', e.target.value)} /></label>
               <label><span className={labelClass}>Cook (min)</span><input type="number" min="0" className={inputClass} value={draft.cook} onChange={(e) => update('cook', e.target.value)} /></label>
               <label><span className={labelClass}>Servings</span><input type="number" min="1" className={inputClass} value={draft.servings} onChange={(e) => update('servings', e.target.value)} /></label>
-              <label><span className={labelClass}>Difficulty</span><select className={inputClass} value={draft.difficulty} onChange={(e) => update('difficulty', e.target.value)}><option value="easy">Easy</option><option value="medium">Medium</option><option value="advanced">Advanced</option></select></label>
+              <label><span className={labelClass}>Difficulty</span><select className={inputClass} value={draft.difficulty} onChange={(e) => update('difficulty', e.target.value as Draft['difficulty'])}><option value="easy">Easy</option><option value="medium">Medium</option><option value="advanced">Advanced</option></select></label>
             </div>
 
             <div>
@@ -258,10 +258,10 @@ export function AdminRecipesPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E1E9E3] pt-4">
-              <label className="flex items-center gap-2 text-xs text-[#58665E]"><span>Food visual style</span><select className="rounded-lg border border-[#DDE6DF] bg-white px-2 py-1.5" value={draft.theme} onChange={(e) => update('theme', e.target.value)}>{(['bowl','salmon','dal','oatmeal','salad','wrap','soup','stirfry','yogurt','rice'] as const).map((theme) => <option key={theme} value={theme}>{theme}</option>)}</select></label>
+              <label className="flex items-center gap-2 text-xs text-[#58665E]"><span>Food visual style</span><select className="rounded-lg border border-[#DDE6DF] bg-white px-2 py-1.5" value={draft.theme} onChange={(e) => update('theme', e.target.value as Draft['theme'])}>{(['bowl','salmon','dal','oatmeal','salad','wrap','soup','stirfry','yogurt','rice'] as const).map((theme) => <option key={theme} value={theme}>{theme}</option>)}</select></label>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" disabled={saving} onClick={() => void save('draft')}><Save className="h-4 w-4" /> Save Draft</Button>
-                <Button disabled={saving} loading={saving} onClick={() => void save('published')}>{saving ? 'Saving…' : 'Publish Recipe'}</Button>
+                <Button disabled={saving} onClick={() => void save('published')}>{saving ? 'Saving…' : 'Publish Recipe'}</Button>
               </div>
             </div>
           </Card>
