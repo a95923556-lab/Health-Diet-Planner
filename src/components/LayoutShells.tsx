@@ -20,7 +20,6 @@ import {
   MessageSquare,
   MoreHorizontal,
   Settings,
-  Shield,
   ShoppingBasket,
   Sliders,
   Sparkles,
@@ -225,7 +224,6 @@ export function PublicFooter() {
             <ul className="mt-3 space-y-2 text-sm text-[#192820]">
               <li><Link to="/app" className="hover:text-[#176B4D]">User App</Link></li>
               <li><Link to="/nutritionist" className="hover:text-[#176B4D]">Nutritionist Workspace</Link></li>
-              <li><Link to="/admin" className="hover:text-[#176B4D]">Admin Console</Link></li>
             </ul>
           </div>
         </div>
@@ -330,9 +328,6 @@ export function AppShell({
             <div className="pt-2 border-t border-[#E1E9E3] mt-2 flex items-center justify-between gap-2 px-2">
               <Link to="/nutritionist" className="text-[11px] font-medium text-[#176B4D] hover:underline">
                 RD View
-              </Link>
-              <Link to="/admin" className="text-[11px] font-medium text-[#58665E] hover:underline">
-                Admin
               </Link>
             </div>
           </div>
@@ -441,7 +436,7 @@ export function AppShell({
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {[...sidebarItems, { to: '/app/settings', label: t('nav.settings'), icon: Settings }, { to: '/app/membership', label: t('nav.membership'), icon: CreditCard }, { to: '/app/help', label: t('nav.help'), icon: HelpCircle }, { to: '/app/pwa', label: t('nav.pwa'), icon: Download }, { to: '/nutritionist', label: 'RD Workspace', icon: UserCheck }, { to: '/admin', label: 'Admin Console', icon: Shield }].map((item) => {
+              {[...sidebarItems, { to: '/app/settings', label: t('nav.settings'), icon: Settings }, { to: '/app/membership', label: t('nav.membership'), icon: CreditCard }, { to: '/app/help', label: t('nav.help'), icon: HelpCircle }, { to: '/app/pwa', label: t('nav.pwa'), icon: Download }, { to: '/nutritionist', label: 'RD Workspace', icon: UserCheck }].map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
