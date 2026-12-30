@@ -51,3 +51,9 @@
 
 ## Admin navigation
 - [x] Add a direct `Add Recipes` link beneath the existing Admin Console navigation items on desktop and mobile; route remains admin-role protected (commit `449a2edef145cf848ed98bd8cf9fc22bae772db4`).
+
+
+## Theme and accessibility
+- [x] Add persistent light/dark theme preference with an accessible moon/sun toggle in the public home header and app workspace headers.
+- [ ] Verify contrast and layout across public, authenticated, admin and nutritionist pages on desktop/mobile.
+- [ ] Verify CI and production deployment for the theme commit.
