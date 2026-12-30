@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { I18nProvider } from './i18n/I18nContext';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
 import { ToastProvider } from './components/ToastContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ErrorBoundary } from './components/UI';
 
 import { LandingPage } from './pages/LandingPage';
@@ -81,6 +82,7 @@ function ServiceWorkerRegistrar() {
 export default function App() {
   return (
     <ErrorBoundary>
+      <ThemeProvider>
       <I18nProvider>
         <AppStateProvider>
           <ToastProvider>
@@ -140,6 +142,7 @@ export default function App() {
           </ToastProvider>
         </AppStateProvider>
       </I18nProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }
