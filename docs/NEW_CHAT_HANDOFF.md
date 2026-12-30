@@ -95,3 +95,9 @@
 - Added a persistent `Add Recipes` shortcut to the Admin Console desktop sidebar and mobile bottom navigation, linking directly to protected `/admin/recipes`.
 - Existing role-protected route and recipe CRUD workflow are unchanged; this is a navigation-only improvement.
 - GitHub commit: `449a2edef145cf848ed98bd8cf9fc22bae772db4`; CI/deployment verification pending.
+
+
+## Theme update — 2026-12-30
+- Added a shared theme provider with a persistent light/dark preference (local storage); first-time visitors remain in light mode.
+- Public header has a moon toggle on desktop and mobile; authenticated, admin and nutritionist workspace headers also expose the toggle.
+- Global dark palette overrides cover common surface, text, border and form-control utility classes. Owner visual/contrast acceptance is pending.
