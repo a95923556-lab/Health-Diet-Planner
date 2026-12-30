@@ -101,3 +101,8 @@
 - Added a shared theme provider with a persistent light/dark preference (local storage); first-time visitors remain in light mode.
 - Public header has a moon toggle on desktop and mobile; authenticated, admin and nutritionist workspace headers also expose the toggle.
 - Global dark palette overrides cover common surface, text, border and form-control utility classes. Owner visual/contrast acceptance is pending.
+
+
+## Home shortcut — 2026-12-30
+- Added a Home icon button to the top header on public, user app, admin, and nutritionist pages. It navigates directly to the website home route `/`.
+- Deployment and visual verification pending.
