@@ -90,3 +90,8 @@
 - Added Supabase migration `0008_recipe_catalog_admin_crud.sql`: recipe image/theme columns, admin-only child-record policies and transactional `admin_save_recipe(jsonb)` RPC. The RPC uses invoker security and verifies `private.is_admin()`; no service-role key is exposed.
 - Public Recipes listing and detail now load database-published recipes in addition to existing seed content; draft visibility remains governed by RLS.
 - Live schema and policies verified after migration. GitHub CI and Pages deployment for the latest commit are pending; admin end-to-end save/publish test still requires owner acceptance.
+
+## Admin navigation update — 2026-12-30
+- Added a persistent `Add Recipes` shortcut to the Admin Console desktop sidebar and mobile bottom navigation, linking directly to protected `/admin/recipes`.
+- Existing role-protected route and recipe CRUD workflow are unchanged; this is a navigation-only improvement.
+- GitHub commit: `449a2edef145cf848ed98bd8cf9fc22bae772db4`; CI/deployment verification pending.
