@@ -13,6 +13,7 @@ import {
   Download,
   Droplets,
   Globe,
+  House,
   HelpCircle,
   LayoutDashboard,
   LogOut,
@@ -104,6 +105,19 @@ export function LanguageToggleButton({ compact = false }: { compact?: boolean })
   );
 }
 
+export function HomeButton() {
+  return (
+    <Link
+      to="/"
+      aria-label="Go to home page"
+      title="Home"
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E1E9E3] bg-white text-[#176B4D] transition-all hover:bg-[#EEF3EF] hover:-translate-y-0.5"
+    >
+      <House className="h-4 w-4" />
+    </Link>
+  );
+}
+
 export function ThemeToggleButton({ compact = true }: { compact?: boolean }) {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
@@ -164,6 +178,7 @@ export function PublicHeader() {
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5">
+            <HomeButton />
             <ThemeToggleButton />
             <LanguageToggleButton compact />
             {state.isAuthenticated ? (
@@ -185,6 +200,7 @@ export function PublicHeader() {
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
+            <HomeButton />
             <ThemeToggleButton />
             <LanguageToggleButton compact />
             <button
@@ -381,6 +397,7 @@ export function AppShell({
                 </Button>
               )}
               {actions}
+              <HomeButton />
               <ThemeToggleButton />
               <LanguageToggleButton compact />
               <Link
@@ -565,6 +582,7 @@ export function AdminShell({
             </div>
             <div className="flex items-center gap-2.5 shrink-0">
               <Badge tone="demo">{badgeText}</Badge>
+              <HomeButton />
               <ThemeToggleButton />
               <LanguageToggleButton compact />
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#192820] text-xs font-semibold text-white">
@@ -632,6 +650,7 @@ export function NutritionistShell({
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <Badge tone="primary">Verified RD</Badge>
+            <HomeButton />
             <ThemeToggleButton />
             <LanguageToggleButton compact />
             <Link to="/app">
