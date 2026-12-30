@@ -17,6 +17,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
+  Sun,
   MessageSquare,
   MoreHorizontal,
   Settings,
@@ -35,6 +37,7 @@ import {
 import { BrandMark, BrandWordmark } from './BrandMark';
 import { useI18n } from '../i18n/I18nContext';
 import { useAppState } from '../context/AppStateContext';
+import { useTheme } from '../context/ThemeContext';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWA';
 import { Badge, Button } from './UI';
 
@@ -101,6 +104,26 @@ export function LanguageToggleButton({ compact = false }: { compact?: boolean })
   );
 }
 
+export function ThemeToggleButton({ compact = true }: { compact?: boolean }) {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
+  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={label}
+      aria-pressed={isDark}
+      title={label}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E1E9E3] bg-white text-[#192820] hover:bg-[#EEF3EF] transition-all ${compact ? 'h-9 w-9 shrink-0' : 'px-3 py-2 text-xs font-medium'}`}
+    >
+      {isDark ? <Sun className="h-4 w-4 text-amber-500" /> : <Moon className="h-4 w-4 text-[#176B4D]" />}
+      {!compact && <span>{isDark ? 'Light mode' : 'Dark mode'}</span>}
+    </button>
+  );
+}
+
 export function PublicHeader() {
   const { t } = useI18n();
   const { state } = useAppState();
@@ -141,6 +164,7 @@ export function PublicHeader() {
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5">
+            <ThemeToggleButton />
             <LanguageToggleButton compact />
             {state.isAuthenticated ? (
               <Link to="/app">
@@ -161,6 +185,7 @@ export function PublicHeader() {
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
+            <ThemeToggleButton />
             <LanguageToggleButton compact />
             <button
               type="button"
@@ -356,6 +381,7 @@ export function AppShell({
                 </Button>
               )}
               {actions}
+              <ThemeToggleButton />
               <LanguageToggleButton compact />
               <Link
                 to="/app/help"
@@ -539,6 +565,7 @@ export function AdminShell({
             </div>
             <div className="flex items-center gap-2.5 shrink-0">
               <Badge tone="demo">{badgeText}</Badge>
+              <ThemeToggleButton />
               <LanguageToggleButton compact />
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#192820] text-xs font-semibold text-white">
                 AD
@@ -605,6 +632,7 @@ export function NutritionistShell({
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <Badge tone="primary">Verified RD</Badge>
+            <ThemeToggleButton />
             <LanguageToggleButton compact />
             <Link to="/app">
               <Button variant="outline" size="sm">{t('nav.exitWorkspace')}</Button>
