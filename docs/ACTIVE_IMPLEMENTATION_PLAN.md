@@ -79,3 +79,8 @@ Continue the existing Health Diet Planner on GitHub `main` and the connected Clo
 - Added a moon/sun toggle to the public home header (desktop and mobile) and theme controls to authenticated, admin and nutritionist headers.
 - Added shared dark surface, text, border and form-control styling while retaining light theme as the default.
 - Automated verification, CI, production deployment and owner visual acceptance are pending.
+
+
+## Home shortcut — 2026-12-30
+- Added a persistent home icon shortcut to the public header and authenticated, admin, and nutritionist workspace headers; it navigates directly to `/`.
+- CI, production deployment and visual acceptance remain pending.
