@@ -72,3 +72,10 @@ Continue the existing Health Diet Planner on GitHub `main` and the connected Clo
 - [x] Preserve the existing reduced-motion accessibility override.
 - [ ] Verify CI, production deployment, and owner visual acceptance across desktop/mobile.
 - Implementation commit: `65a8db854a764ab65bf7c283f84ab119223f008c`.
+
+
+## Dark theme — 2026-12-30
+- Implemented a persistent light/dark theme preference using browser local storage, defaulting to light for first-time visitors.
+- Added a moon/sun toggle to the public home header (desktop and mobile) and theme controls to authenticated, admin and nutritionist headers.
+- Added shared dark surface, text, border and form-control styling while retaining light theme as the default.
+- Automated verification, CI, production deployment and owner visual acceptance are pending.
