@@ -60,3 +60,7 @@ Continue the existing Health Diet Planner on GitHub `main` and the connected Clo
 - [x] Load published database recipes on public listing and detail pages; drafts remain restricted by RLS.
 - [x] GitHub CI passed for commit `61f9f798ea659234ccd17fa68c8e0ab5d77fc40a` (TypeScript, unit tests, production build).
 - [ ] Owner manual acceptance: create draft, edit, publish, verify public page, then delete a clearly labelled test recipe.
+
+## Admin navigation shortcut — 2026-12-30
+- [x] Added `Add Recipes` as a direct Admin Console navigation item on desktop and mobile, linking to the existing protected `/admin/recipes` route.
+- [ ] Verify CI and the Cloudflare Pages deployment for commit `449a2edef145cf848ed98bd8cf9fc22bae772db4`; owner visual acceptance remains pending.
