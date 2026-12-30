@@ -48,3 +48,6 @@
 - [x] Add category-based food thumbnails to Food Database and imagery to AI-generated recipe drafts.
 - [ ] Owner visual acceptance of image rendering and crop quality on desktop/mobile.
 - [ ] Replace nutritionist initials only when real, verified, consented profile photos are available.
+
+## Admin navigation
+- [x] Add a direct `Add Recipes` link beneath the existing Admin Console navigation items on desktop and mobile; route remains admin-role protected (commit `449a2edef145cf848ed98bd8cf9fc22bae772db4`).
