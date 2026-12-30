@@ -479,6 +479,7 @@ export function AdminShell({
     { to: '/admin/catalog', label: t('nav.catalog'), icon: Database },
     { to: '/admin/ai-analytics', label: t('nav.aiAnalytics'), icon: BarChart3 },
     { to: '/admin/settings', label: t('nav.systemSettings'), icon: Sliders },
+    { to: '/admin/recipes', label: 'Add Recipes', icon: BookOpen },
   ];
 
   return (
@@ -551,13 +552,14 @@ export function AdminShell({
         </div>
       </div>
 
-      {/* Mobile bottom nav for Admin (4 core tabs) */}
-      <nav aria-label="Admin mobile navigation" className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 border-t border-[#E1E9E3] bg-white lg:hidden">
+      {/* Mobile bottom nav for Admin */}
+      <nav aria-label="Admin mobile navigation" className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 border-t border-[#E1E9E3] bg-white lg:hidden">
         {[
           { to: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
           { to: '/admin/users', label: 'Users', icon: Users },
           { to: '/admin/catalog', label: 'Catalog', icon: Database },
           { to: '/admin/settings', label: 'Settings', icon: Sliders },
+          { to: '/admin/recipes', label: 'Add Recipes', icon: BookOpen },
         ].map((item) => {
           const Icon = item.icon;
           return (
