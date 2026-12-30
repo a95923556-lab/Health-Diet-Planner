@@ -64,3 +64,11 @@ Continue the existing Health Diet Planner on GitHub `main` and the connected Clo
 ## Admin navigation shortcut — 2026-12-30
 - [x] Added `Add Recipes` as a direct Admin Console navigation item on desktop and mobile, linking to the existing protected `/admin/recipes` route.
 - [ ] Verify CI and the Cloudflare Pages deployment for commit `449a2edef145cf848ed98bd8cf9fc22bae772db4`; owner visual acceptance remains pending.
+
+## Site-wide interaction polish — 2026-12-30
+- [x] Add a restrained page-entry transition for main content.
+- [x] Add consistent hover lift and pressed feedback for enabled buttons and button-role controls.
+- [x] Add smooth navigation-link, form-focus and bordered-card micro-interactions.
+- [x] Preserve the existing reduced-motion accessibility override.
+- [ ] Verify CI, production deployment, and owner visual acceptance across desktop/mobile.
+- Implementation commit: `65a8db854a764ab65bf7c283f84ab119223f008c`.
