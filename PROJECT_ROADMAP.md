@@ -57,3 +57,8 @@
 - [x] Add persistent light/dark theme preference with an accessible moon/sun toggle in the public home header and app workspace headers.
 - [ ] Verify contrast and layout across public, authenticated, admin and nutritionist pages on desktop/mobile.
 - [ ] Verify CI and production deployment for the theme commit.
+
+
+## Navigation
+- [x] Add a direct Home shortcut to the top header across public and workspace pages.
+- [ ] Verify CI and production deployment for the home shortcut.
